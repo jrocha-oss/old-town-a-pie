@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Old Town a pie</title>
+<meta name="claude:search" content="Audioguía en español para recorrer a pie Old Town Albuquerque: ocho paradas con mapa, narración, retos para descubrir y horarios. Al abrirla en su propia URL sigue la ubicación por GPS y muestra por dónde caminar. Mapa arriba y ficha de la parada abajo, en turquesa y adobe. Walking tour, audio guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Old Town">
+<meta name="theme-color" content="#07565c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Zilla+Slab:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--turq:#07565c;--bg:light-dark(#fff,#0c2325);--ink:light-dark(#17302f,#eaf4f1);--soft:light-dark(#4d6463,#a9c2bf);--clay:light-dark(#f6d9c3,#4a2f22);--line:light-dark(#d3dfdd,#25474a);--red:#c8202f;--land:light-dark(#efd3bd,#3b2a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Zilla Slab",Rockwell,serif;line-height:1.05;margin:0}
+button,.btn{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:46px;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100%;display:grid;grid-template-rows:auto 42% minmax(0,1fr)}
+header{background:var(--turq);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:24px}header p{margin:2px 0 0;font-size:14px;color:#cfe9e6}
+#go{background:var(--red);color:#fff;flex:none}
+#mapwrap{position:relative}
+#map{position:absolute;inset:0;background:var(--land);z-index:0}
+#state{position:absolute;left:12px;right:12px;bottom:24px;z-index:2;background:var(--turq);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.35}
+#me{position:absolute;right:12px;top:12px;z-index:2;background:var(--bg);color:var(--ink);padding:8px 14px;box-shadow:0 1px 5px #0005}
+.pin{background:var(--turq);color:#fff;border:2px solid #fff;border-radius:50%;font:700 15px/28px Figtree,sans-serif;text-align:center}
+.pin.on{background:var(--red);z-index:900!important}
+.pin.done{background:#6d8584}
+.dot{background:#1a73e8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #1a73e855}
+.leaflet-control-attribution{font-size:11px!important}
+.leaflet-top.leaflet-left{top:2px}
+#sheet{overflow-y:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+#sheet>*{max-width:660px;margin-inline:auto}
+.eyebrow{color:var(--soft);font-size:15px;margin:0 0 4px}
+#name{font-size:32px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto}
+#play{background:var(--turq);color:#fff}
+#nav{background:var(--clay);color:var(--ink)}
+#note{font-size:15px;color:var(--soft);margin:0 auto 10px}
+#text p{margin:0 0 12px;border-radius:6px}
+#text p.now{background:var(--clay);box-shadow:0 0 0 6px var(--clay)}
+#reto{background:var(--clay);border-radius:10px;padding:12px 14px;margin:16px auto}
+#hours{font-size:15px;color:var(--soft)}
+.move{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:18px auto 26px}
+.move button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+#next{background:var(--red);color:#fff;box-shadow:none}
+h2.sub{font-size:22px;margin-bottom:8px}
+#list{list-style:none;padding:0;margin-block:0 18px}
+#list button{width:100%;justify-content:flex-start;text-align:left;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);padding:12px 4px}
+#list b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--turq);color:#fff;font-size:14px;line-height:28px;text-align:center}
+#list [aria-current] b{background:var(--red)}#list span{flex:1}#list small{color:var(--soft);font-size:14px;font-weight:400}
+label{display:flex;align-items:center;gap:10px;min-height:44px}input{width:22px;height:22px;accent-color:var(--turq)}
+.src{font-size:14px;color:var(--soft)}
+@media(min-width:900px){main{grid-template:auto minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr)}header{grid-column:1/-1}}
+</style>
+<main>
+<header><div><h1>Old Town a pie</h1><p id="sum">8 paradas en Albuquerque, cerca de 1.5 km</p></div><button id="go">Empezar</button></header>
+<div id="mapwrap"><div id="map" role="region" aria-label="Mapa del recorrido"></div><button id="me" hidden>Mi ubicación</button><div id="state" role="status">Toca Empezar para activar el GPS y el audio.</div></div>
+<section id="sheet">
+<p class="eyebrow" id="eye"></p><h2 id="name"></h2>
+<div class="acts"><button id="play">Escuchar</button><a class="btn" id="nav" target="_blank" rel="noopener">Cómo llegar</a></div>
+<p id="note" hidden></p>
+<div id="text"></div>
+<div id="reto"></div>
+<p id="hours"></p>
+<div class="move"><button id="prev">Anterior</button><button id="next">Siguiente parada</button></div>
+<h2 class="sub">Todas las paradas</h2><ol id="list"></ol>
+<label for="auto"><input type="checkbox" id="auto" checked>Reproducir el audio solo al llegar</label>
+<p class="src">Mantén la pantalla encendida: el GPS y la voz se detienen si se bloquea. Usa los cruces peatonales y mira antes de cruzar, aunque el mapa marque otra cosa. Los horarios son los publicados en Google a finales de diciembre de 2026 y cambian en días festivos.</p>
+<p class="src">Datos históricos: Visit Albuquerque, Albuquerque Museum, HMDB, SAH Archipedia, NM Museum of Natural History, Albuquerque Journal.</p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const S=[
+{n:"Plaza de Old Town",p:[35.09608,-106.66991],h:"Abierta todos los días de 6 a. m. a 10 p. m.",
+t:["Bienvenidos a Old Town. Aquí nació Albuquerque en 1706, cuando el gobernador Francisco Cuervo y Valdés fundó la villa y le puso el nombre del duque de Alburquerque, el virrey. Fíjate en el detalle: el nombre original llevaba una erre de más, que se perdió con el tiempo.",
+"Por esta plaza pasaba el Camino Real de Tierra Adentro, la ruta que unía la Ciudad de México con las capitales españolas de Nuevo México.",
+"En el lado este hay dos cañones. Son réplicas. En abril de 1862, en plena Guerra Civil, las tropas confederadas se retiraban hacia Texas y enterraron ocho cañones cerca de aquí para que el enemigo no los capturara. Veintisiete años después, el oficial que los escondió regresó y mostró el lugar. Estaban debajo de un sembradío de chiles."],
+r:"Encuentra los dos cañones y el quiosco. ¿Cuántos pasos hay de uno a otro?"},
+{n:"Iglesia San Felipe de Neri",p:[35.09668,-106.67008],h:"Tienda y acceso: lunes a viernes, aproximadamente de 9 a. m. a 4:30 p. m. (miércoles hasta mediodía). Sigue siendo una iglesia activa.",
+t:["Estás frente a uno de los edificios más antiguos de la ciudad. La parroquia nació con la villa, en 1706. La primera iglesia estaba en el lado oeste de la plaza y se derrumbó. La que ves se construyó en 1793, con gruesos muros de adobe.",
+"Mira las torres. No parecen del mismo estilo que el resto, y es que no lo son: se añadieron a mediados del siglo diecinueve.",
+"La parroquia lleva más de trescientos años de historia y todavía se celebra misa aquí. Si entras, hazlo en silencio."],
+r:"Compara las torres con los muros. ¿Qué parte se ve más nueva y por qué?"},
+{n:"Casa de Ruiz",p:[35.09722,-106.66984],h:"Church Street Cafe: martes a sábado desde las 8 a. m., domingo de 8 a. m. a 4 p. m. Cerrado los lunes.",
+t:["Este restaurante, Church Street Cafe, ocupa la Casa de Ruiz. Según la tradición se construyó poco después de la fundación de 1706, y por eso suele llamarse la casa más antigua de Albuquerque. La fecha exacta no se ha podido comprobar.",
+"Lo que sí se sabe es que la familia Ruiz vivió aquí por generaciones, hasta 1991, cuando murió Rufina Ruiz, a los noventa y un años.",
+"Algunos muros de adobe miden más de sesenta centímetros de grosor. Y como toda casa vieja, tiene su fantasma: cuentan que Sara Ruiz, la madre de Rufina, esconde llaves y azota puertas."],
+r:"Busca una ventana y calcula el grosor del muro con tu mano."},
+{n:"Capilla de Guadalupe",p:[35.09765,-106.66889],h:"Patio Escondido, 404 San Felipe St NW. La capilla puede estar cerrada o reservada para una boda.",
+t:["Entra despacio al Patio Escondido. Al fondo está la pequeña capilla de Nuestra Señora de Guadalupe.",
+"Este lugar fue una escuela de arte sagrado llamada Sagrada, fundada en 1969 por la hermana Giotto Moots, una monja dominica. Ella creía que este callejón era un centro de creatividad para el planeta.",
+"La escuela ya no existe, pero la capilla sigue recibiendo a quien busca un momento de calma. Si la puerta está cerrada, el patio vale la visita."],
+r:"Encuentra una imagen de la Virgen de Guadalupe en el patio o cerca de él."},
+{n:"Albuquerque Museum",p:[35.0976,-106.66825],h:"Martes a domingo de 9 a. m. a 5 p. m. Cerrado los lunes.",
+t:["Este es el museo de arte e historia de la ciudad. ¿Recuerdas los cañones enterrados? Los originales se conservan aquí.",
+"Afuera, busca la obra Numbe Whageh, de la artista Nora Naranjo Morse, del Pueblo de Santa Clara. Está hecha de tierra, rocas y plantas nativas, y su nombre en lengua tewa quiere decir nuestro lugar central. Honra a los pueblos que vivían aquí antes de la llegada de los españoles y que siguen aquí.",
+"Al lado está La Jornada, un grupo de bronces sobre la llegada de los colonos españoles en 1598. La figura de Juan de Oñate, que lo encabezaba, fue retirada en 2020 después de protestas."],
+r:"Camina por Numbe Whageh. ¿Qué dejas de ver o de oír cuando llegas al centro?"},
+{n:"Museo de Historia Natural",p:[35.09800,-106.66545],h:"Miércoles a lunes de 9 a. m. a 5 p. m. Cerrado los martes.",
+t:["Dos dinosaurios de tamaño real cuidan la entrada. Son obra del escultor Dave Thomas.",
+"El de los cuernos se llama Spike y es un pentaceratops, que quiere decir cara de cinco cuernos. Sus fósiles se descubrieron en el noroeste de Nuevo México. La carnívora se llama Alberta y llegó en 1988. Está en plena zancada, mirando a Spike.",
+"Adentro está la Bestia de Bisti, un pariente del tiranosaurio que vivió en Nuevo México hace unos setenta y cuatro millones de años y medía cerca de nueve metros."],
+r:"Encuentra los cinco cuernos de Spike. Pista: no todos están en la frente."},
+{n:"Parque Tiguex",p:[35.09676,-106.66616],h:"Todos los días de 8 a. m. a 10 p. m.",
+t:["Hora de descansar. Este parque está dedicado a la memoria del pueblo tiwa, que vivía en este valle mucho antes de que existiera la villa española. Tiguex es el nombre que los españoles usaron para esta región.",
+"Hay área de juegos, canchas de baloncesto y un sendero que rodea el césped, con marcadores de historia.",
+"Desde aquí queda el tramo más largo del recorrido: de regreso a la plaza, a conocer a unas vecinas muy ruidosas."],
+r:"Da una vuelta al sendero y lee al menos un marcador de historia."},
+{n:"Museo de la Serpiente de Cascabel",p:[35.09542,-106.66927],h:"Martes a sábado de 11:30 a. m. a 5:30 p. m. Cerrado domingo y lunes. La exhibición requiere boleto.",
+t:["Terminamos con el lugar más peculiar de Old Town. Este museo abrió en 1990 y presume la mayor colección de especies de serpientes de cascabel vivas del mundo: treinta y una, además de otras veinte especies de reptiles.",
+"Todas están en vitrinas que imitan su hábitat. También hay un monstruo de Gila, uno de los pocos lagartos venenosos que existen.",
+"La plaza está a la vuelta, así que el recorrido termina casi donde empezó. Gracias por caminar conmigo."],
+r:"Si entras, busca la cascabel albina. Si no, busca una serpiente en el escaparate."}
+];
+const $=i=>document.getElementById(i),framed=window.top!==window.self;
+let cur=0,pos=null,watch=null,started=false,done=new Set(),follow=true,played=new Set(),lock=null;
+try{cur=Math.min(S.length-1,Math.max(0,+localStorage.getItem('ot-stop')||0))}catch(e){}
+
+/* mapa */
+let map,pins=[],meDot,meRing,legLine;
+const metros=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371000};
+const dist=m=>m<1000?Math.round(m/5)*5+' m':(m/1000).toFixed(1)+' km';
+const rumbo=(a,b)=>{const g=Math.atan2((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),b[0]-a[0])*180/Math.PI;return['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'][Math.round((g+360)%360/45)%8]};
+const coords=l=>l.map(p=>p[1]+','+p[0]).join(';');
+async function ruta(l){const c=new AbortController,k=setTimeout(()=>c.abort(),9000);try{const r=await fetch('https://routing.openstreetmap.de/routed-foot/route/v1/foot/'+coords(l)+'?overview=full&geometries=geojson',{signal:c.signal});const j=await r.json();if(j.code!=='Ok')throw 0;return{m:j.routes[0].distance,l:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]])}}finally{clearTimeout(k)}}
+if(window.L){
+ map=L.map('map',{zoomControl:true}).fitBounds(S.map(s=>s.p),{padding:[34,34]});
+ map.attributionControl.setPrefix(false);
+ const straight=L.polyline(S.map(s=>s.p),{color:'#07565c',weight:4,dashArray:'2 9',opacity:.8}).addTo(map);
+ if(!framed){
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
+  ruta(S.map(s=>s.p)).then(r=>{straight.setLatLngs(r.l).setStyle({dashArray:null,weight:5,opacity:.65});$('sum').textContent='8 paradas en Albuquerque, '+(r.m/1000).toFixed(1)+' km'}).catch(()=>{});
+ }
+ S.forEach((s,i)=>{pins[i]=L.marker(s.p,{icon:L.divIcon({className:'pin',html:i+1,iconSize:[32,32]}),title:s.n,alt:s.n}).addTo(map).on('click',()=>show(i))});
+ map.on('dragstart',()=>{follow=false});
+ new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+}
+let legKey='';
+async function leg(){
+ if(!map||!pos)return;const to=S[cur].p,key=cur+'|'+pos.map(x=>x.toFixed(3));
+ if(key===legKey)return;legKey=key;const at=cur;let r=null;
+ if(metros(pos,to)<20000)try{r=await ruta([pos,to])}catch(e){}
+ if(at!==cur)return;
+ legLine?.remove();legLine=null;
+ if(metros(pos,to)<20000)legLine=L.polyline(r?r.l:[pos,to],{color:'#c8202f',weight:6,dashArray:r?null:'2 10'}).addTo(map);
+}
+
+/* voz */
+let tts=null,speaking=false,idx=0,run=0,voz=null;
+const syn=window.speechSynthesis;
+const pick=()=>{const v=syn?syn.getVoices().filter(v=>/^es/i.test(v.lang)):[];voz=['es-MX','es-US','es-419'].map(l=>v.find(x=>x.lang.replace('_','-')===l)).find(Boolean)||v[0]||null};
+pick();syn?.addEventListener?.('voiceschanged',pick);
+window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{});
+const nota=t=>{$('note').textContent=t;$('note').hidden=!t};
+const frase=(t,id)=>new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(t);u.lang=voz?.lang||'es-MX';if(voz)u.voice=voz;u.rate=.96;window._u=u;u.onend=ok;u.onerror=e=>id===run?no(e):ok();syn.speak(u)});
+const mark=i=>[...$('text').children].forEach((p,k)=>p.classList.toggle('now',k===i));
+function stop(){run++;speaking=false;try{syn?.cancel()}catch(e){}try{tts?.stop()}catch(e){}$('play').textContent=idx?'Continuar':'Escuchar'}
+async function play(){
+ if(!tts&&!syn){nota('Este navegador no puede leer en voz alta. Aquí tienes el texto completo.');return}
+ stop();const id=run,s=S[cur];speaking=true;nota('');$('play').textContent='Pausar';
+ try{for(;idx<s.t.length;idx++){mark(idx);
+  if(tts)await tts.speak(s.t[idx]);
+  else for(const f of s.t[idx].match(/[^.?!]+[.?!]+/g)||[s.t[idx]]){await frase(f.trim(),id);if(id!==run)return}
+  if(id!==run)return}
+  idx=0;speaking=false;mark(-1);$('play').textContent='Escuchar otra vez';played.add(cur);
+ }catch(e){if(id!==run)return;speaking=false;$('play').textContent='Escuchar';nota('El audio no arrancó. Revisa el volumen y toca Escuchar de nuevo.')}
+}
+$('play').onclick=()=>speaking?stop():play();
+
+/* ficha */
+function show(i,quiet){
+ stop();cur=i;idx=0;const s=S[i];try{localStorage.setItem('ot-stop',i)}catch(e){}
+ $('name').textContent=s.n;$('text').innerHTML=s.t.map(t=>`<p>${t}</p>`).join('');
+ $('reto').innerHTML='<strong>Para descubrir.</strong> '+s.r;$('hours').textContent=s.h;$('play').textContent='Escuchar';nota('');
+ $('nav').href=`https://www.google.com/maps/dir/?api=1&destination=${s.p}&travelmode=walking`;
+ $('prev').disabled=!i;$('prev').style.opacity=i?1:.4;$('next').textContent=i<S.length-1?'Siguiente: '+S[i+1].n:'Volver al inicio';
+ $('list').innerHTML=S.map((x,k)=>`<li><button data-i="${k}"${k===i?' aria-current="true"':''}><b>${k+1}</b><span>${x.n}</span><small>${done.has(k)?'Visitada':''}</small></button></li>`).join('');
+ pins.forEach((p,k)=>{const e=p.getElement();e?.classList.toggle('on',k===i);e?.classList.toggle('done',done.has(k)&&k!==i)});
+ $('sheet').scrollTop=0;if(!quiet&&!pos)map?.panTo(s.p);
+ legKey='';estado();leg();
+}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('prev').onclick=()=>cur&&show(cur-1);$('next').onclick=()=>show((cur+1)%S.length);
+
+/* GPS */
+function estado(){
+ const s=S[cur];$('eye').textContent=`Parada ${cur+1} de ${S.length}`;
+ if(!pos)return;const m=metros(pos,s.p);
+ $('state').textContent=m<30?`Llegaste a ${s.n}.`:m>20000?`Estás a ${dist(m)} de Old Town. Usa Cómo llegar para acercarte.`:`${s.n}: a ${dist(m)} hacia el ${rumbo(pos,s.p)}. Sigue la línea roja.`;
+ $('eye').textContent+=`, a ${dist(m)}`;
+}
+function fix(g){
+ pos=[g.coords.latitude,g.coords.longitude];const acc=g.coords.accuracy;
+ if(map){if(!meDot){meRing=L.circle(pos,{radius:acc,weight:0,fillColor:'#1a73e8',fillOpacity:.15}).addTo(map);meDot=L.marker(pos,{icon:L.divIcon({className:'dot',iconSize:[20,20]}),zIndexOffset:1000,interactive:false}).addTo(map);$('me').hidden=false}
+  meDot.setLatLng(pos);meRing.setLatLng(pos).setRadius(acc);
+  if(follow&&metros(pos,S[cur].p)<3000)map.fitBounds([pos,S[cur].p],{padding:[50,60],maxZoom:18})}
+ estado();leg();
+ if(acc<60&&metros(pos,S[cur].p)<30&&!done.has(cur)){done.add(cur);$('list').querySelectorAll('small')[cur].textContent='Visitada';if($('auto').checked&&!speaking&&!played.has(cur))play()}
+}
+function gpsErr(e){
+ if(e.code===1){$('state').textContent='El GPS está bloqueado. Permite la ubicación para esta página en los ajustes del navegador y toca Empezar.';navigator.geolocation.clearWatch(watch);watch=null;started=false;$('go').hidden=false}
+ else if(!pos)$('state').textContent='Buscando señal de GPS. Sal a un lugar abierto.';
+}
+async function awake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(started&&document.visibilityState==='visible')awake()});
+$('go').onclick=()=>{
+ if(framed){$('go').hidden=true;$('state').textContent='Esta vista previa no puede usar tu GPS. Toca Cómo llegar para abrir la ruta en Google Maps.';play();return}
+ if(syn&&!speaking){const u=new SpeechSynthesisUtterance('Empezamos. Sigue la línea roja.');u.lang=voz?.lang||'es-MX';if(voz)u.voice=voz;syn.speak(u)}
+ if(!navigator.geolocation||!window.isSecureContext){$('state').textContent='Este navegador no permite el GPS aquí. Usa Cómo llegar.';return}
+ started=true;follow=true;$('go').hidden=true;$('state').textContent='Buscando tu ubicación…';awake();
+ watch=navigator.geolocation.watchPosition(fix,gpsErr,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+};
+$('me').onclick=()=>{follow=true;if(pos)map.setView(pos,18)};
+if(framed)$('state').textContent='Vista previa: posiciones reales, sin calles ni GPS. Toca Cómo llegar para la ruta.';
+show(cur,true);
+}
+</script>
+</body>
+</html>
