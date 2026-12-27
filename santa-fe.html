@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Paseo por Santa Fe</title>
+<meta name="claude:search" content="Audioguía en español para un día en Santa Fe, Nuevo México: plan con horas, recorrido a pie de ocho paradas entre la plaza y Canyon Road, y visita a Meow Wolf, con fotos y narración. Al abrirla en su propia URL sigue la ubicación por GPS y muestra por dónde caminar. Mapa arriba y ficha abajo, en turquesa y adobe. Walking tour, audio guide, itinerary.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Santa Fe">
+<meta name="theme-color" content="#07565c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Zilla+Slab:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--turq:#07565c;--bg:light-dark(#fff,#0c2325);--ink:light-dark(#17302f,#eaf4f1);--soft:light-dark(#4d6463,#a9c2bf);--clay:light-dark(#f6d9c3,#4a2f22);--line:light-dark(#d3dfdd,#25474a);--red:#c8202f;--land:light-dark(#efd3bd,#3b2a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Zilla Slab",Rockwell,serif;line-height:1.05;margin:0}
+button,.btn{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:46px;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100%;display:grid;grid-template-rows:auto auto 36% minmax(0,1fr)}
+#tabs{background:var(--turq);display:grid;grid-template-columns:repeat(3,auto);gap:4px;padding:0 10px 8px}
+#tabs button{background:none;color:#fff;padding:8px 6px;font-size:15px;min-height:44px}#tabs [aria-pressed=true]{background:#fff;color:#07565c}
+#plan ol{list-style:none;padding:0;margin:12px 0 18px}
+#plan li{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;padding:12px 8px;border-bottom:1px solid var(--line)}
+#plan li.now{background:var(--clay);border-radius:10px}
+#plan time{font-weight:700}#plan li p{margin:2px 0 0;font-size:16px;color:var(--soft)}#plan li.now p{color:var(--ink)}
+#plan li button{justify-self:start;margin-top:6px;background:var(--turq);color:#fff;min-height:44px}
+header{background:var(--turq);color:#fff;padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:24px}header p{margin:2px 0 0;font-size:14px;color:#cfe9e6}
+#go{background:var(--red);color:#fff;flex:none}
+#mapwrap{position:relative}
+#map{position:absolute;inset:0;background:var(--land);z-index:0}
+#state{position:absolute;left:12px;right:12px;bottom:24px;z-index:2;background:var(--turq);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.35}
+#me{position:absolute;right:12px;top:12px;z-index:2;background:var(--bg);color:var(--ink);padding:8px 14px;box-shadow:0 1px 5px #0005}
+.pin{background:var(--turq);color:#fff;border:2px solid #fff;border-radius:50%;font:700 15px/28px Figtree,sans-serif;text-align:center}
+.pin.on{background:var(--red);z-index:900!important}
+.pin.done{background:#6d8584}
+.dot{background:#1a73e8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #1a73e855}
+.leaflet-control-attribution{font-size:11px!important}
+.leaflet-top.leaflet-left{top:2px}
+#sheet{overflow-y:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+#ficha>*,#plan{max-width:660px;margin-inline:auto}
+.eyebrow{color:var(--soft);font-size:15px;margin:0 0 4px}
+#name{font-size:32px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto}
+#play{background:var(--turq);color:#fff}
+#fotos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px}
+#fotos figure{margin:0;flex:0 0 88%;scroll-snap-align:start}#fotos figure:only-child{flex-basis:100%}
+#fotos img{width:100%;height:230px;object-fit:cover;border-radius:10px;display:block;background:var(--clay)}
+#fotos figcaption{font-size:13px;line-height:1.35;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}#fotos a{color:inherit}
+#nav{background:var(--clay);color:var(--ink)}
+#note{font-size:15px;color:var(--soft);margin:0 auto 10px}
+#text p{margin:0 0 12px;border-radius:6px}
+#text p.now{background:var(--clay);box-shadow:0 0 0 6px var(--clay)}
+#reto{background:var(--clay);border-radius:10px;padding:12px 14px;margin:16px auto}
+#hours{font-size:15px;color:var(--soft)}
+.move{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:18px auto 26px}
+.move button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+#next{background:var(--red);color:#fff;box-shadow:none}
+h2.sub{font-size:22px;margin-bottom:8px}
+#list{list-style:none;padding:0;margin-block:0 18px}
+#list button{width:100%;justify-content:flex-start;text-align:left;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);padding:12px 4px}
+#list b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--turq);color:#fff;font-size:14px;line-height:28px;text-align:center}
+#list [aria-current] b{background:var(--red)}#list span{flex:1}#list small{color:var(--soft);font-size:14px;font-weight:400}
+label{display:flex;align-items:center;gap:10px;min-height:44px}input{width:22px;height:22px;accent-color:var(--turq)}
+.src{font-size:14px;color:var(--soft)}
+@media(min-width:900px){main{grid-template:auto auto minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr)}header,#tabs{grid-column:1/-1}}
+</style>
+<main>
+<header><div><h1>Paseo por Santa Fe</h1><p id="sum"></p></div><button id="go">Empezar</button></header>
+<nav id="tabs" aria-label="Secciones"></nav>
+<div id="mapwrap"><div id="map" role="region" aria-label="Mapa del recorrido"></div><button id="me" hidden>Mi ubicación</button><div id="state" role="status">Toca Empezar para activar el GPS y el audio.</div></div>
+<section id="sheet">
+<div id="plan" hidden><h2 class="sub">Plan del día</h2><p class="src">Horas aproximadas. Dos horas no se pueden mover: la misa de 11 y la capilla San Miguel, que los domingos abre de 12 a 3.</p><ol id="steps"></ol><h2 class="sub">Antes de salir</h2><p>Lleva abrigo, gorro, guantes, agua, zapatos cómodos y batería externa. Santa Fe está a unos 2,100 metros de altura: camina con calma y toma agua. Compra con anticipación los boletos de Meow Wolf. No dejes maletas ni objetos a la vista en el carro.</p></div>
+<div id="ficha">
+<p class="eyebrow" id="eye"></p><h2 id="name"></h2>
+<div id="fotos" tabindex="0" aria-label="Fotos de la parada" hidden></div>
+<div class="acts"><button id="play">Escuchar</button><a class="btn" id="nav" target="_blank" rel="noopener">Cómo llegar</a></div>
+<p id="note" hidden></p>
+<div id="text"></div>
+<div id="reto"></div>
+<p id="hours"></p>
+<div class="move"><button id="prev">Anterior</button><button id="next">Siguiente parada</button></div>
+<h2 class="sub">Todas las paradas</h2><ol id="list"></ol>
+<label for="auto"><input type="checkbox" id="auto" checked>Reproducir el audio solo al llegar</label>
+<p class="src">Mantén la pantalla encendida: el GPS y la voz se detienen si se bloquea. Usa los cruces peatonales y mira antes de cruzar, aunque el mapa marque otra cosa. Los horarios son los publicados a finales de diciembre de 2026 y cambian en días festivos.</p>
+<p class="src">Datos: Servicio de Parques Nacionales, Tourism Santa Fe, New Mexico Magazine, Wikipedia. Fotos: Wikimedia Commons, con autor y licencia en cada una.</p>
+</div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const OLD=[
+{n:"La Plaza de Santa Fe",w:"Santa Fe Plaza",p:[35.68744,-105.93852],m:15,h:"Abierta siempre. Estacionamiento cerca: Sandoval Garage, 217 W Water St.",
+t:["Bienvenidos a Santa Fe. Los españoles la fundaron en 1610, así que es la capital más antigua de Estados Unidos.",
+"Ayer estuvimos en la plaza de Albuquerque, por donde pasaba el Camino Real que venía de la Ciudad de México. Aquí terminaba. Y dos siglos después, aquí mismo llegaba otra ruta, el Santa Fe Trail, con carretas de mercancía desde Misuri.",
+"Miren los edificios. Casi todos son de color tierra y esquinas redondeadas. No es casualidad: la ciudad protege ese estilo, que mezcla lo que construían los pueblos nativos con lo que trajeron los españoles."],
+r:"Busca un edificio que no sea de color tierra. ¿Cuánto tardas en encontrarlo?"},
+{n:"Palacio de los Gobernadores",w:"Palace of the Governors",p:[35.68783,-105.93823],m:15,h:"Museo: martes a domingo de 10 a. m. a 5 p. m. Los artesanos venden afuera, bajo el portal, durante el día.",
+t:["Este edificio bajo y largo empezó a construirse alrededor de 1610. Es el edificio público más antiguo en uso continuo de todo el país.",
+"Ha tenido muchos dueños. Lo usaron gobernadores españoles, mexicanos y estadounidenses. En 1680, los pueblos nativos se unieron, se rebelaron y sacaron a los españoles de Nuevo México. Durante doce años, este palacio fue de ellos.",
+"Bajo el portal van a ver artesanos nativos sentados con sus joyas y su cerámica. Vienen de más de cuarenta pueblos y tribus, y forman parte de un programa del museo, así que lo que venden es auténtico. Pregunten quién hizo la pieza. Muchas veces es la persona que tienen enfrente."],
+r:"Elige la pieza que más te guste y pregunta qué significa su dibujo."},
+{n:"Catedral de San Francisco",w:"Cathedral Basilica of St. Francis of Assisi (Santa Fe)",p:[35.68659,-105.93629],m:15,h:"Misas del domingo: 9 y 11 a. m. Ese día no hay horario de visita turística. Teléfono 505-982-5619.",
+t:["¿Notan que esta iglesia no se parece a nada de lo que hemos visto? No es de adobe, es de piedra, y parece europea.",
+"La mandó construir Jean-Baptiste Lamy, un obispo francés, a partir de 1869. Los albañiles levantaron los muros nuevos alrededor de la iglesia vieja de adobe, que siguió funcionando durante la obra.",
+"Adentro se guarda una pequeña Virgen de madera, La Conquistadora. Llegó en el siglo diecisiete, salió con los españoles durante la rebelión de 1680 y regresó con ellos."],
+r:"Encuentra la estatua de Kateri Tekakwitha, la primera santa nativa de Norteamérica."},
+{n:"Capilla de Loreto",w:"Loretto Chapel",p:[35.68563,-105.93749],m:25,h:"Todos los días de 9 a. m. a 5 p. m. Entrada: adultos $5, de 7 a 17 años $3.",
+t:["Esta capilla guarda un misterio. Cuando la terminaron, en 1878, no había forma de subir al coro, que está a seis metros de altura.",
+"Cuenta la leyenda que las monjas rezaron nueve días. Entonces apareció un carpintero desconocido, construyó una escalera de caracol y se fue sin cobrar ni decir su nombre. Ellas creyeron que era San José.",
+"La escalera da dos vueltas completas, no tiene columna en el centro y está unida con clavijas de madera, sin clavos. Al principio ni siquiera tenía barandal. Algunos investigadores creen que la hizo un carpintero francés llamado Rochas, pero no todos están de acuerdo."],
+r:"Cuenta los escalones. Pista: son más de treinta."},
+{n:"Capilla San Miguel",w:"San Miguel Mission",p:[35.68351,-105.9377],m:20,h:"Domingo de 12 a 3 p. m. Cobran una entrada pequeña.",
+t:["Muchos la llaman la iglesia más antigua de Estados Unidos. Se levantó en las primeras décadas de 1600, en un barrio llamado Analco, donde vivían los tlaxcaltecas, indígenas que vinieron desde México con los españoles.",
+"En la rebelión de 1680 se quemó en parte. Después la reconstruyeron, y conserva muros originales de adobe.",
+"Adentro fíjense en el retablo, la gran pieza de madera detrás del altar. Es de 1798 y es el más antiguo de su tipo en Nuevo México."],
+r:"Compárala con la catedral. ¿Cuál te parece más antigua y por qué?"},
+{n:"La casa más antigua",w:"De Vargas Street House",p:[35.68361,-105.93733],m:15,h:"Domingo de 11 a. m. a 5 p. m. Tiene un pequeño museo y una tienda.",
+t:["Un letrero dice que esta es la casa más antigua del país. ¿Será verdad?",
+"Los científicos tienen una forma de saberlo. Cortan una muestra de las vigas y cuentan los anillos del árbol. En esta casa, las vigas analizadas son de árboles cortados entre 1740 y 1767.",
+"Es viejísima, pero quizá no tanto como dice el letrero. Aun así, muestra cómo se vivía entonces: muros gruesos, techos bajos, piso de tierra y una chimenea en la esquina."],
+r:"Imagina vivir aquí en invierno. ¿Dónde pondrías tu cama?"},
+{n:"Chocolate en Kakawa",p:[35.68167,-105.93463],m:20,h:"Domingo de 12 a 6 p. m. 1050 Paseo de Peralta. El local es pequeño; se puede pedir para llevar.",
+t:["Es hora de una pausa dulce. En esta casita preparan chocolate para beber inspirado en recetas históricas.",
+"El cacao se bebía en México y Centroamérica mucho antes de que llegaran los europeos, muchas veces amargo y con chile. En Europa le pusieron azúcar.",
+"Pidan que les den a probar. Algunos pican, otros son muy dulces."],
+r:"Prueba uno con chile y uno sin chile. ¿Cuál gana?"},
+{n:"Canyon Road",w:"Canyon Road, Santa Fe, New Mexico",p:[35.68304,-105.93233],m:50,h:"Muchas galerías abren el domingo de 11 a. m. a 4 p. m. Se puede entrar a mirar sin comprar.",
+t:["Esta calle fue primero un sendero indígena que llevaba al Pueblo de Pecos, y después un camino de campesinos. Detrás corre la Acequia Madre, un canal que ha regado esta tierra desde el siglo diecisiete.",
+"En los años veinte llegaron cinco pintores jóvenes, todos menores de treinta años. Se hacían llamar Los Cinco Pintores y construyeron aquí sus propias casas. Después vinieron más artistas.",
+"Hoy hay más de cien galerías, tiendas y restaurantes en menos de un kilómetro, y muchas esculturas al aire libre. Caminen hasta donde quieran y regresen por el mismo lado."],
+r:"Cada quien elige una obra favorita y explica por qué en una frase."}
+];
+const MW=[35.65472,-105.99659];
+const MEOW=[
+{n:"Meow Wolf: House of Eternal Return",w:"Meow Wolf",p:MW,car:1,rad:80,m:150,h:"1352 Rufina Cir. Domingo desde las 10 a. m.; Google indica cierre a las 8 p. m. y la oficina de turismo a las 7, así que confirma al comprar. Entrada con hora reservada, desde $33 adultos y $26 niños de 4 a 12.",
+t:["Este lugar era un boliche abandonado. Un grupo de artistas de Santa Fe lo convirtió en una casa imposible, con ayuda del escritor George R. R. Martin, el autor de Juego de Tronos, que puso dinero para la obra.",
+"Van a entrar a la casa de una familia que desapareció. Todo parece normal, pero algo pasó aquí. Abran cajones, lean cartas, revisen los cuartos.",
+"Hay más de setenta espacios y muchas entradas secretas. No les voy a decir todas, solo una: abran el refrigerador. Quédense siempre de dos en dos y acuerden un punto de encuentro."],
+r:"Descubre tres pasajes secretos y averigua qué le pasó a la familia."}
+];
+const T={old:{b:"Centro a pie",s:OLD,d:"Centro y Canyon Road: 8 paradas, cerca de 1.5 km"},meow:{b:"Meow Wolf",s:MEOW,d:"Meow Wolf: arte para explorar"}};
+const PLAN=[
+["09:00","Salida de Albuquerque","Desayuno y maletas antes. Por la I-25 es cerca de una hora.",null,0],
+["10:15","Estacionar y ver la Plaza","Sandoval Garage, 217 W Water St, a dos cuadras.","old",0],
+["10:30","Portal del Palacio de los Gobernadores","Los artesanos, por fuera. El museo queda para otro día.","old",1],
+["10:45","Catedral de San Francisco","Escuchen el audio afuera y entren a buscar puesto.","old",2],
+["11:00","Misa en la catedral","131 Cathedral Pl. Teléfonos en silencio y el audio apagado.",null,0],
+["12:15","Almuerzo","Palacio Restaurant, 209 E Palace Ave, junto a la catedral.",null,0],
+["13:15","Capilla de Loreto","La escalera misteriosa.","old",3],
+["13:45","Capilla San Miguel","Llega antes de las 2:30; cierra a las 3.","old",4],
+["14:10","La casa más antigua","Está enfrente.","old",5],
+["14:30","Chocolate en Kakawa","Pausa para calentarse.","old",6],
+["14:55","Canyon Road","Galerías y esculturas.","old",7],
+["15:45","Regreso al carro y hotel","Registro y descanso.",null,0],
+["17:00","Meow Wolf","Compra la entrada con hora. Calcula entre dos horas y dos horas y media.","meow",0],
+["19:30","Cena","Tomasita's, 500 S Guadalupe St. Abre hasta las 9.",null,0]
+];
+const $=i=>document.getElementById(i),framed=window.top!==window.self;
+let tour='plan',S=OLD,cur=0,pos=null,watch=null,started=false,done=new Set(),follow=true,played=new Set(),lock=null;
+const kid=i=>tour+i;
+
+/* mapa */
+let map,pins=[],meDot,meRing,legLine;
+const metros=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371000};
+const dist=m=>m<1000?Math.round(m/5)*5+' m':(m/1000).toFixed(1)+' km';
+const rumbo=(a,b)=>{const g=Math.atan2((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),b[0]-a[0])*180/Math.PI;return['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'][Math.round((g+360)%360/45)%8]};
+const coords=l=>l.map(p=>p[1]+','+p[0]).join(';');
+async function ruta(l){const c=new AbortController,k=setTimeout(()=>c.abort(),9000);try{const r=await fetch('https://routing.openstreetmap.de/routed-foot/route/v1/foot/'+coords(l)+'?overview=full&geometries=geojson',{signal:c.signal});const j=await r.json();if(j.code!=='Ok')throw 0;return{m:j.routes[0].distance,l:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]])}}finally{clearTimeout(k)}}
+if(window.L){
+ map=L.map('map',{zoomControl:true}).fitBounds(S.map(s=>s.p),{padding:[34,34]});
+ map.attributionControl.setPrefix(false);
+ if(!framed)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
+ map.on('dragstart',()=>{follow=false});
+ new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+}
+let straight=null,full=null;
+function dibuja(){
+ if(!map)return;pins.forEach(p=>p?.remove());pins=[];straight?.remove();straight=null;
+ S.forEach((s,i)=>{if(s.free)return;pins[i]=L.marker(s.p,{icon:L.divIcon({className:'pin',html:i+1,iconSize:[32,32]}),title:s.n,alt:s.n}).addTo(map).on('click',()=>{if(tour==='plan')abre('old',i);else show(i)})});
+ if(S===OLD){
+  straight=L.polyline(full||S.map(s=>s.p),full?{color:'#07565c',weight:5,opacity:.65}:{color:'#07565c',weight:4,dashArray:'2 9',opacity:.8}).addTo(map);
+  if(!framed&&!full)ruta(S.map(s=>s.p)).then(r=>{full=r.l;T.old.d='Centro y Canyon Road: 8 paradas, '+(r.m/1000).toFixed(1)+' km';if(S===OLD)dibuja();if(tour==='old')$('sum').textContent=T.old.d}).catch(()=>{});
+ }
+ 
+}
+const encuadra=()=>map&&(S===MEOW?map.setView(MW,16):map.fitBounds(S.map(s=>s.p),{padding:[34,34]}));
+let legKey='';
+async function leg(){
+ if(!map)return;if(!pos||tour==='plan'||S[cur].free||metros(pos,S[cur].p)>4000){legLine?.remove();legLine=null;return}const to=S[cur].p,key=cur+'|'+pos.map(x=>x.toFixed(3));
+ if(key===legKey)return;legKey=key;const at=S[cur];let r=null;
+ try{r=await ruta([pos,to])}catch(e){}
+ if(at!==S[cur]||tour==='plan')return;
+ legLine?.remove();legLine=null;
+ legLine=L.polyline(r?r.l:[pos,to],{color:'#c8202f',weight:6,dashArray:r?null:'2 10'}).addTo(map);
+}
+
+/* voz */
+let tts=null,speaking=false,idx=0,run=0,voz=null;
+const syn=window.speechSynthesis;
+const pick=()=>{const v=syn?syn.getVoices().filter(v=>/^es/i.test(v.lang)):[];voz=['es-MX','es-US','es-419'].map(l=>v.find(x=>x.lang.replace('_','-')===l)).find(Boolean)||v[0]||null};
+pick();syn?.addEventListener?.('voiceschanged',pick);
+window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{});
+const nota=t=>{$('note').textContent=t;$('note').hidden=!t};
+const frase=(t,id)=>new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(t);u.lang=voz?.lang||'es-MX';if(voz)u.voice=voz;u.rate=.96;window._u=u;u.onend=ok;u.onerror=e=>id===run?no(e):ok();syn.speak(u)});
+const mark=i=>[...$('text').children].forEach((p,k)=>p.classList.toggle('now',k===i));
+function stop(){run++;speaking=false;try{syn?.cancel()}catch(e){}try{tts?.stop()}catch(e){}$('play').textContent=idx?'Continuar':'Escuchar'}
+async function play(){
+ if(!tts&&!syn){nota('Este navegador no puede leer en voz alta. Aquí tienes el texto completo.');return}
+ stop();const id=run,s=S[cur];speaking=true;nota('');$('play').textContent='Pausar';
+ try{for(;idx<s.t.length;idx++){mark(idx);
+  if(tts)await tts.speak(s.t[idx]);
+  else for(const f of s.t[idx].match(/[^.?!]+[.?!]+/g)||[s.t[idx]]){await frase(f.trim(),id);if(id!==run)return}
+  if(id!==run)return}
+  idx=0;speaking=false;mark(-1);$('play').textContent='Escuchar otra vez';played.add(kid(cur));
+ }catch(e){if(id!==run)return;speaking=false;$('play').textContent='Escuchar';nota('El audio no arrancó. Revisa el volumen y toca Escuchar de nuevo.')}
+}
+$('play').onclick=()=>speaking?stop():play();
+
+/* fotos de Wikimedia Commons, cargadas al abrir la parada */
+const FC={},API='https://en.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&action=query&';
+const txt=x=>(new DOMParser().parseFromString(x||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
+async function busca(w){
+ const q=encodeURIComponent(w),[a,b]=await Promise.all([fetch(API+'prop=pageimages&piprop=name&titles='+q).then(r=>r.json()),fetch(API+'generator=images&gimlimit=50&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=960&titles='+q).then(r=>r.json())]);
+ const lead=(Object.values(a.query?.pages||{})[0]?.pageimage||'').replace(/_/g,' ');
+ return Object.values(b.query?.pages||{}).filter(p=>{const i=p.imageinfo?.[0];return i&&p.imagerepository==='shared'&&i.mime==='image/jpeg'&&i.width>=600&&!/map|logo|seal|flag/i.test(p.title)})
+  .map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{},t=p.title.replace(/^File:/,'');return{src:i.thumburl||i.url,url:i.descriptionurl,t:t.replace(/\.jpe?g$/i,'').replace(/_/g,' '),by:txt(m.Artist?.value).slice(0,60)||'autor en Commons',lic:txt(m.LicenseShortName?.value)||'licencia en Commons',o:t===lead?0:1}})
+  .sort((x,y)=>x.o-y.o).slice(0,6);
+}
+async function fotos(s){
+ const box=$('fotos');box.hidden=true;box.replaceChildren();if(!s.w||framed)return;
+ let l;try{l=await (FC[s.w]??=busca(s.w))}catch(e){delete FC[s.w];return}
+ if(S[cur]!==s||tour==='plan'||!l.length)return;
+ box.replaceChildren(...l.map(f=>{const g=document.createElement('figure'),i=document.createElement('img'),c=document.createElement('figcaption'),k=document.createElement('a');i.src=f.src;i.alt=f.t;i.loading='lazy';i.onerror=()=>{g.remove();if(!box.children.length)box.hidden=true};k.href=f.url;k.target='_blank';k.rel='noopener';k.textContent=f.t;c.append(k,' · '+f.by+' · '+f.lic);g.append(i,c);return g}));
+ box.scrollLeft=0;box.hidden=false;
+}
+
+/* ficha */
+function show(i,quiet){
+ stop();cur=i;idx=0;const s=S[i];try{localStorage.setItem('sf-'+tour,i)}catch(e){}
+ $('name').textContent=s.n;$('text').innerHTML=s.t.map(t=>`<p>${t}</p>`).join('');
+ $('reto').innerHTML='<strong>Para descubrir.</strong> '+s.r;$('hours').textContent=s.h;$('play').textContent='Escuchar';nota('');
+ $('nav').href=`https://www.google.com/maps/dir/?api=1&destination=${s.p}&travelmode=${s.car?'driving':'walking'}`;$('nav').hidden=!!(s.free||s.nonav);
+ $('prev').disabled=!i;$('prev').style.opacity=i?1:.4;$('next').textContent=i<S.length-1?'Siguiente: '+S[i+1].n:'Ver el plan del día';
+ $('list').innerHTML=S.map((x,k)=>`<li><button data-i="${k}"${k===i?' aria-current="true"':''}><b>${k+1}</b><span>${x.n}</span><small>${done.has(kid(k))?'Visitada':''}</small></button></li>`).join('');
+ pins.forEach((p,k)=>{const e=p?.getElement();e?.classList.toggle('on',k===i);e?.classList.toggle('done',done.has(kid(k))&&k!==i)});
+ $('sheet').scrollTop=0;if(!quiet&&!pos)map?.panTo(s.p);else if(s.free)$('state').textContent='Toca Escuchar cuando llegues a este punto.';
+ legKey='';estado();leg();fotos(s);
+}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('prev').onclick=()=>cur&&show(cur-1);$('next').onclick=()=>cur<S.length-1?show(cur+1):abre('plan');
+const hora=t=>{const[a,b]=t.split(':').map(Number);return(a%12||12)+':'+String(b).padStart(2,'0')+(a<12?' a. m.':' p. m.')};
+function pasos(){
+ const n=new Date().toLocaleTimeString('en-GB',{timeZone:'America/Denver',hour:'2-digit',minute:'2-digit'});
+ let k=-1;PLAN.forEach((x,i)=>{if(x[0]<=n)k=i});
+ $('steps').innerHTML=PLAN.map((x,i)=>`<li class="${i===k?'now':''}"><time>${hora(x[0])}</time><div><strong>${x[1]}</strong><p>${x[2]}</p>${x[3]?`<button data-t="${x[3]}" data-i="${x[4]}">Abrir</button>`:''}</div></li>`).join('');
+}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.t,+b.dataset.i)};
+setInterval(()=>{if(tour==='plan')pasos()},60000);
+function abre(t,i){
+ stop();tour=t;const plan=t==='plan';S=plan?OLD:T[t].s;
+ if(i==null){i=0;try{i=Math.min(S.length-1,Math.max(0,+localStorage.getItem('sf-'+t)||0))}catch(e){}}
+ try{localStorage.setItem('sf-tour',t)}catch(e){}
+ $('tabs').innerHTML=[['plan','Plan'],...Object.entries(T).map(([k,v])=>[k,v.b])].map(([k,b])=>`<button data-t="${k}" aria-pressed="${k===t}">${b}</button>`).join('');
+ $('plan').hidden=!plan;$('ficha').hidden=plan;dibuja();encuadra();
+ if(plan){cur=0;$('sum').textContent='Centro histórico, Canyon Road y Meow Wolf';pasos();$('sheet').scrollTop=0;leg();if(started)$('state').textContent='GPS activo. Abre una sección para que te guíe.'}
+ else{$('sum').textContent=T[t].d;show(i,true)}
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.t)};
+
+/* GPS */
+function estado(){
+ if(tour==='plan')return;const s=S[cur];$('eye').textContent=`Parada ${cur+1} de ${S.length}, unos ${s.m} minutos`;
+ if(!pos||s.free)return;const m=metros(pos,s.p);
+ $('state').textContent=m<(s.rad||30)?`Llegaste a ${s.n}.`:m>4000||s.nonav?`${s.n}: a ${dist(m)} en línea recta.${s.nonav?' Se llega en teleférico.':' Toca Cómo llegar.'}`:`${s.n}: a ${dist(m)} hacia el ${rumbo(pos,s.p)}. Sigue la línea roja.`;
+ $('eye').textContent+=`, a ${dist(m)}`;
+}
+function fix(g){
+ pos=[g.coords.latitude,g.coords.longitude];const acc=g.coords.accuracy;
+ if(map){if(!meDot){meRing=L.circle(pos,{radius:acc,weight:0,fillColor:'#1a73e8',fillOpacity:.15}).addTo(map);meDot=L.marker(pos,{icon:L.divIcon({className:'dot',iconSize:[20,20]}),zIndexOffset:1000,interactive:false}).addTo(map);$('me').hidden=false}
+  meDot.setLatLng(pos);meRing.setLatLng(pos).setRadius(acc);
+  if(follow&&tour!=='plan'&&metros(pos,S[cur].p)<3000)map.fitBounds([pos,S[cur].p],{padding:[50,60],maxZoom:18})}
+ estado();leg();
+ if(tour!=='plan'&&!S[cur].free&&acc<60&&metros(pos,S[cur].p)<(S[cur].rad||30)&&!done.has(kid(cur))){done.add(kid(cur));$('list').querySelectorAll('small')[cur].textContent='Visitada';if($('auto').checked&&!speaking&&!played.has(kid(cur)))play()}
+}
+function gpsErr(e){
+ if(e.code===1){$('state').textContent='El GPS está bloqueado. Permite la ubicación para esta página en los ajustes del navegador y toca Empezar.';navigator.geolocation.clearWatch(watch);watch=null;started=false;$('go').hidden=false}
+ else if(!pos)$('state').textContent='Buscando señal de GPS. Sal a un lugar abierto.';
+}
+async function awake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(started&&document.visibilityState==='visible')awake()});
+$('go').onclick=()=>{
+ if(framed){$('go').hidden=true;$('state').textContent='Esta vista previa no puede usar tu GPS. Toca Cómo llegar para abrir la ruta en Google Maps.';return}
+ if(syn&&!speaking){const u=new SpeechSynthesisUtterance('Empezamos.');u.lang=voz?.lang||'es-MX';if(voz)u.voice=voz;syn.speak(u)}
+ if(!navigator.geolocation||!window.isSecureContext){$('state').textContent='Este navegador no permite el GPS aquí. Usa Cómo llegar.';return}
+ started=true;follow=true;$('go').hidden=true;$('state').textContent='Buscando tu ubicación…';awake();
+ watch=navigator.geolocation.watchPosition(fix,gpsErr,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+};
+$('me').onclick=()=>{follow=true;if(pos)map.setView(pos,18)};
+if(framed)$('state').textContent='Vista previa: sin calles, GPS ni fotos. Todo eso aparece en la página web.';
+let ini='plan';try{ini=localStorage.getItem('sf-tour')||'plan'}catch(e){}abre(ini==='plan'||T[ini]?ini:'plan');
+}
+</script>
+</body>
+</html>
