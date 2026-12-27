@@ -79,7 +79,7 @@ label{display:flex;align-items:center;gap:10px;min-height:44px}input{width:22px;
 <nav id="tabs" aria-label="Secciones"></nav>
 <div id="mapwrap"><div id="map" role="region" aria-label="Mapa del recorrido"></div><button id="me" hidden>Mi ubicación</button><div id="state" role="status">Toca Empezar para activar el GPS y el audio.</div></div>
 <section id="sheet">
-<div id="plan" hidden><h2 class="sub">Plan del día</h2><p class="src">Horas aproximadas. Dos horas no se pueden mover: la misa de 11 y la capilla San Miguel, que los domingos abre de 12 a 3.</p><ol id="steps"></ol><h2 class="sub">Antes de salir</h2><p>Lleva abrigo, gorro, guantes, agua, zapatos cómodos y batería externa. Santa Fe está a unos 2,100 metros de altura: camina con calma y toma agua. Compra con anticipación los boletos de Meow Wolf. No dejes maletas ni objetos a la vista en el carro.</p></div>
+<div id="plan" hidden><h2 class="sub">Plan del día</h2><p class="src">Horas aproximadas. Dos horas no se pueden mover: la capilla San Miguel cierra a las 3 y muchas galerías de Canyon Road a las 4.</p><ol id="steps"></ol><h2 class="sub">Antes de salir</h2><p>Lleva abrigo, gorro, guantes, agua, zapatos cómodos y batería externa. Santa Fe está a unos 2,100 metros de altura: camina con calma y toma agua. Compra con anticipación los boletos de Meow Wolf. No dejes maletas ni objetos a la vista en el carro.</p></div>
 <div id="ficha">
 <p class="eyebrow" id="eye"></p><h2 id="name"></h2>
 <div id="fotos" tabindex="0" aria-label="Fotos de la parada" hidden></div>
@@ -100,6 +100,11 @@ label{display:flex;align-items:center;gap:10px;min-height:44px}input{width:22px;
 <script>
 {
 const OLD=[
+{n:"Catedral de San Francisco",w:"Cathedral Basilica of St. Francis of Assisi (Santa Fe)",p:[35.68659,-105.93629],m:15,h:"Misas del domingo: 9 y 11 a. m. Ese día no hay horario de visita turística. Teléfono 505-982-5619.",
+t:["¿Notan que esta iglesia no se parece a nada de lo que hemos visto? No es de adobe, es de piedra, y parece europea.",
+"La mandó construir Jean-Baptiste Lamy, un obispo francés, a partir de 1869. Los albañiles levantaron los muros nuevos alrededor de la iglesia vieja de adobe, que siguió funcionando durante la obra.",
+"Adentro se guarda una pequeña Virgen de madera, La Conquistadora. Llegó en el siglo diecisiete, salió con los españoles durante la rebelión de 1680 y regresó con ellos."],
+r:"Encuentra la estatua de Kateri Tekakwitha, la primera santa nativa de Norteamérica."},
 {n:"La Plaza de Santa Fe",w:"Santa Fe Plaza",p:[35.68744,-105.93852],m:15,h:"Abierta siempre. Estacionamiento cerca: Sandoval Garage, 217 W Water St.",
 t:["Bienvenidos a Santa Fe. Los españoles la fundaron en 1610, así que es la capital más antigua de Estados Unidos.",
 "Ayer estuvimos en la plaza de Albuquerque, por donde pasaba el Camino Real que venía de la Ciudad de México. Aquí terminaba. Y dos siglos después, aquí mismo llegaba otra ruta, el Santa Fe Trail, con carretas de mercancía desde Misuri.",
@@ -110,11 +115,6 @@ t:["Este edificio bajo y largo empezó a construirse alrededor de 1610. Es el ed
 "Ha tenido muchos dueños. Lo usaron gobernadores españoles, mexicanos y estadounidenses. En 1680, los pueblos nativos se unieron, se rebelaron y sacaron a los españoles de Nuevo México. Durante doce años, este palacio fue de ellos.",
 "Bajo el portal van a ver artesanos nativos sentados con sus joyas y su cerámica. Vienen de más de cuarenta pueblos y tribus, y forman parte de un programa del museo, así que lo que venden es auténtico. Pregunten quién hizo la pieza. Muchas veces es la persona que tienen enfrente."],
 r:"Elige la pieza que más te guste y pregunta qué significa su dibujo."},
-{n:"Catedral de San Francisco",w:"Cathedral Basilica of St. Francis of Assisi (Santa Fe)",p:[35.68659,-105.93629],m:15,h:"Misas del domingo: 9 y 11 a. m. Ese día no hay horario de visita turística. Teléfono 505-982-5619.",
-t:["¿Notan que esta iglesia no se parece a nada de lo que hemos visto? No es de adobe, es de piedra, y parece europea.",
-"La mandó construir Jean-Baptiste Lamy, un obispo francés, a partir de 1869. Los albañiles levantaron los muros nuevos alrededor de la iglesia vieja de adobe, que siguió funcionando durante la obra.",
-"Adentro se guarda una pequeña Virgen de madera, La Conquistadora. Llegó en el siglo diecisiete, salió con los españoles durante la rebelión de 1680 y regresó con ellos."],
-r:"Encuentra la estatua de Kateri Tekakwitha, la primera santa nativa de Norteamérica."},
 {n:"Capilla de Loreto",w:"Loretto Chapel",p:[35.68563,-105.93749],m:25,h:"Todos los días de 9 a. m. a 5 p. m. Entrada: adultos $5, de 7 a 17 años $3.",
 t:["Esta capilla guarda un misterio. Cuando la terminaron, en 1878, no había forma de subir al coro, que está a seis metros de altura.",
 "Cuenta la leyenda que las monjas rezaron nueve días. Entonces apareció un carpintero desconocido, construyó una escalera de caracol y se fue sin cobrar ni decir su nombre. Ellas creyeron que era San José.",
@@ -151,18 +151,16 @@ r:"Descubre tres pasajes secretos y averigua qué le pasó a la familia."}
 ];
 const T={old:{b:"Centro a pie",s:OLD,d:"Centro y Canyon Road: 8 paradas, cerca de 1.5 km"},meow:{b:"Meow Wolf",s:MEOW,d:"Meow Wolf: arte para explorar"}};
 const PLAN=[
-["09:00","Salida de Albuquerque","Desayuno y maletas antes. Por la I-25 es cerca de una hora.",null,0],
-["10:15","Estacionar y ver la Plaza","Sandoval Garage, 217 W Water St, a dos cuadras.","old",0],
-["10:30","Portal del Palacio de los Gobernadores","Los artesanos, por fuera. El museo queda para otro día.","old",1],
-["10:45","Catedral de San Francisco","Escuchen el audio afuera y entren a buscar puesto.","old",2],
-["11:00","Misa en la catedral","131 Cathedral Pl. Teléfonos en silencio y el audio apagado.",null,0],
-["12:15","Almuerzo","Palacio Restaurant, 209 E Palace Ave, junto a la catedral.",null,0],
+["12:35","Catedral de San Francisco","Escuchen la historia al salir de misa.","old",0],
+["12:45","La Plaza","A dos cuadras de la catedral.","old",1],
+["12:55","Portal del Palacio de los Gobernadores","Artesanos nativos, por fuera.","old",2],
 ["13:15","Capilla de Loreto","La escalera misteriosa.","old",3],
-["13:45","Capilla San Miguel","Llega antes de las 2:30; cierra a las 3.","old",4],
-["14:10","La casa más antigua","Está enfrente.","old",5],
-["14:30","Chocolate en Kakawa","Pausa para calentarse.","old",6],
-["14:55","Canyon Road","Galerías y esculturas.","old",7],
-["15:45","Regreso al carro y hotel","Registro y descanso.",null,0],
+["13:40","Capilla San Miguel","Cierra a las 3.","old",4],
+["14:00","La casa más antigua","Está enfrente. Unos 10 minutos.","old",5],
+["14:10","Almuerzo","Torogoz, 410 Old Santa Fe Trail, junto a la capilla San Miguel.",null,0],
+["15:05","Chocolate en Kakawa","De postre, para llevar.","old",6],
+["15:15","Canyon Road","Muchas galerías cierran a las 4.","old",7],
+["16:00","Regreso al carro","Unos 20 minutos a pie hasta Sandoval Garage.",null,0],
 ["17:00","Meow Wolf","Compra la entrada con hora. Calcula entre dos horas y dos horas y media.","meow",0],
 ["19:30","Cena","Tomasita's, 500 S Guadalupe St. Abre hasta las 9.",null,0]
 ];
@@ -247,7 +245,7 @@ async function fotos(s){
 
 /* ficha */
 function show(i,quiet){
- stop();cur=i;idx=0;const s=S[i];try{localStorage.setItem('sf-'+tour,i)}catch(e){}
+ stop();cur=i;idx=0;const s=S[i];try{localStorage.setItem('sf2-'+tour,i)}catch(e){}
  $('name').textContent=s.n;$('text').innerHTML=s.t.map(t=>`<p>${t}</p>`).join('');
  $('reto').innerHTML='<strong>Para descubrir.</strong> '+s.r;$('hours').textContent=s.h;$('play').textContent='Escuchar';nota('');
  $('nav').href=`https://www.google.com/maps/dir/?api=1&destination=${s.p}&travelmode=${s.car?'driving':'walking'}`;$('nav').hidden=!!(s.free||s.nonav);
@@ -269,8 +267,8 @@ $('steps').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.t,
 setInterval(()=>{if(tour==='plan')pasos()},60000);
 function abre(t,i){
  stop();tour=t;const plan=t==='plan';S=plan?OLD:T[t].s;
- if(i==null){i=0;try{i=Math.min(S.length-1,Math.max(0,+localStorage.getItem('sf-'+t)||0))}catch(e){}}
- try{localStorage.setItem('sf-tour',t)}catch(e){}
+ if(i==null){i=0;try{i=Math.min(S.length-1,Math.max(0,+localStorage.getItem('sf2-'+t)||0))}catch(e){}}
+ try{localStorage.setItem('sf2-tour',t)}catch(e){}
  $('tabs').innerHTML=[['plan','Plan'],...Object.entries(T).map(([k,v])=>[k,v.b])].map(([k,b])=>`<button data-t="${k}" aria-pressed="${k===t}">${b}</button>`).join('');
  $('plan').hidden=!plan;$('ficha').hidden=plan;dibuja();encuadra();
  if(plan){cur=0;$('sum').textContent='Centro histórico, Canyon Road y Meow Wolf';pasos();$('sheet').scrollTop=0;leg();if(started)$('state').textContent='GPS activo. Abre una sección para que te guíe.'}
@@ -308,7 +306,7 @@ $('go').onclick=()=>{
 };
 $('me').onclick=()=>{follow=true;if(pos)map.setView(pos,18)};
 if(framed)$('state').textContent='Vista previa: sin calles, GPS ni fotos. Todo eso aparece en la página web.';
-let ini='plan';try{ini=localStorage.getItem('sf-tour')||'plan'}catch(e){}abre(ini==='plan'||T[ini]?ini:'plan');
+let ini='plan';try{ini=localStorage.getItem('sf2-tour')||'plan'}catch(e){}abre(ini==='plan'||T[ini]?ini:'plan');
 }
 </script>
 </body>
