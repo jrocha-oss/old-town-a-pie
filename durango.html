@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Paseo por Durango</title>
+<meta name="claude:search" content="Audioguía en español para una tarde en Durango, Colorado: plan con horas, recorrido a pie de ocho paradas desde la estación del tren hasta Third Avenue, y paseo en carro a las aguas termales y Purgatory, con fotos y narración. Al abrirla en su propia URL sigue la ubicación por GPS y muestra por dónde caminar. Mapa arriba y ficha abajo, en turquesa y adobe. Walking tour, audio guide, itinerary.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Durango">
+<meta name="theme-color" content="#07565c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Zilla+Slab:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--turq:#07565c;--bg:light-dark(#fff,#0c2325);--ink:light-dark(#17302f,#eaf4f1);--soft:light-dark(#4d6463,#a9c2bf);--clay:light-dark(#f6d9c3,#4a2f22);--line:light-dark(#d3dfdd,#25474a);--red:#c8202f;--land:light-dark(#efd3bd,#3b2a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Zilla Slab",Rockwell,serif;line-height:1.05;margin:0}
+button,.btn{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:46px;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100%;display:grid;grid-template-rows:auto auto 36% minmax(0,1fr)}
+#tabs{background:var(--turq);display:grid;grid-template-columns:repeat(3,auto);gap:4px;padding:0 10px 8px}
+#tabs button{background:none;color:#fff;padding:8px 6px;font-size:15px;min-height:44px}#tabs [aria-pressed=true]{background:#fff;color:#07565c}
+#plan ol{list-style:none;padding:0;margin:12px 0 18px}
+#plan li{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;padding:12px 8px;border-bottom:1px solid var(--line)}
+#plan li.now{background:var(--clay);border-radius:10px}
+#plan time{font-weight:700}#plan li p{margin:2px 0 0;font-size:16px;color:var(--soft)}#plan li.now p{color:var(--ink)}
+#plan li button{justify-self:start;margin-top:6px;background:var(--turq);color:#fff;min-height:44px}
+header{background:var(--turq);color:#fff;padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:24px}header p{margin:2px 0 0;font-size:14px;color:#cfe9e6}
+#go{background:var(--red);color:#fff;flex:none}
+#mapwrap{position:relative}
+#map{position:absolute;inset:0;background:var(--land);z-index:0}
+#state{position:absolute;left:12px;right:12px;bottom:24px;z-index:2;background:var(--turq);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.35}
+#me{position:absolute;right:12px;top:12px;z-index:2;background:var(--bg);color:var(--ink);padding:8px 14px;box-shadow:0 1px 5px #0005}
+.pin{background:var(--turq);color:#fff;border:2px solid #fff;border-radius:50%;font:700 15px/28px Figtree,sans-serif;text-align:center}
+.pin.on{background:var(--red);z-index:900!important}
+.pin.done{background:#6d8584}
+.dot{background:#1a73e8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #1a73e855}
+.leaflet-control-attribution{font-size:11px!important}
+.leaflet-top.leaflet-left{top:2px}
+#sheet{overflow-y:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+#ficha>*,#plan{max-width:660px;margin-inline:auto}
+.eyebrow{color:var(--soft);font-size:15px;margin:0 0 4px}
+#name{font-size:32px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto}
+#play{background:var(--turq);color:#fff}
+#fotos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px}
+#fotos figure{margin:0;flex:0 0 88%;scroll-snap-align:start}#fotos figure:only-child{flex-basis:100%}
+#fotos img{width:100%;height:230px;object-fit:cover;border-radius:10px;display:block;background:var(--clay)}
+#fotos figcaption{font-size:13px;line-height:1.35;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}#fotos a{color:inherit}
+#nav{background:var(--clay);color:var(--ink)}
+#note{font-size:15px;color:var(--soft);margin:0 auto 10px}
+#text p{margin:0 0 12px;border-radius:6px}
+#text p.now{background:var(--clay);box-shadow:0 0 0 6px var(--clay)}
+#reto{background:var(--clay);border-radius:10px;padding:12px 14px;margin:16px auto}
+#hours{font-size:15px;color:var(--soft)}
+.move{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:18px auto 26px}
+.move button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+#next{background:var(--red);color:#fff;box-shadow:none}
+h2.sub{font-size:22px;margin-bottom:8px}
+#list{list-style:none;padding:0;margin-block:0 18px}
+#list button{width:100%;justify-content:flex-start;text-align:left;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);padding:12px 4px}
+#list b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--turq);color:#fff;font-size:14px;line-height:28px;text-align:center}
+#list [aria-current] b{background:var(--red)}#list span{flex:1}#list small{color:var(--soft);font-size:14px;font-weight:400}
+label{display:flex;align-items:center;gap:10px;min-height:44px}input{width:22px;height:22px;accent-color:var(--turq)}
+.src{font-size:14px;color:var(--soft)}
+@media(min-width:900px){main{grid-template:auto auto minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr)}header,#tabs{grid-column:1/-1}}
+</style>
+<main>
+<header><div><h1>Paseo por Durango</h1><p id="sum"></p></div><button id="go">Empezar</button></header>
+<nav id="tabs" aria-label="Secciones"></nav>
+<div id="mapwrap"><div id="map" role="region" aria-label="Mapa del recorrido"></div><button id="me" hidden>Mi ubicación</button><div id="state" role="status">Toca Empezar para activar el GPS y el audio.</div></div>
+<section id="sheet">
+<div id="plan" hidden><h2 class="sub">Plan del día</h2><p class="src">Horas aproximadas. Plan para el 31 de diciembre. Si empiezan más tarde, acorten el museo del tren y conserven el resto del orden.</p><ol id="steps"></ol><h2 class="sub">Antes de salir</h2><p>Lleva abrigo, gorro, guantes, agua, zapatos con buen agarre y batería externa. Durango está a unos 2,000 metros de altura y puede haber hielo en las aceras. Para subir a Purgatory revisa la vía en cotrip.org, lleva buenas llantas y baja despacio de noche.</p></div>
+<div id="ficha">
+<p class="eyebrow" id="eye"></p><h2 id="name"></h2>
+<div id="fotos" tabindex="0" aria-label="Fotos de la parada" hidden></div>
+<div class="acts"><button id="play">Escuchar</button><a class="btn" id="nav" target="_blank" rel="noopener">Cómo llegar</a></div>
+<p id="note" hidden></p>
+<div id="text"></div>
+<div id="reto"></div>
+<p id="hours"></p>
+<div class="move"><button id="prev">Anterior</button><button id="next">Siguiente parada</button></div>
+<h2 class="sub">Todas las paradas</h2><ol id="list"></ol>
+<label for="auto"><input type="checkbox" id="auto" checked>Reproducir el audio solo al llegar</label>
+<p class="src">Mantén la pantalla encendida: el GPS y la voz se detienen si se bloquea. Usa los cruces peatonales y mira antes de cruzar, aunque el mapa marque otra cosa. Los horarios son los publicados a finales de diciembre de 2026 y cambian en días festivos.</p>
+<p class="src">Datos: Visit Durango, Animas Museum, History Colorado, Wikipedia, Durango Herald. Fotos: Wikimedia Commons, con autor y licencia en cada una.</p>
+</div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const OLD=[
+{n:"La estación y el museo del tren",w:"Durango and Silverton Narrow Gauge Railroad",p:[37.26824,-107.88226],rad:50,m:35,h:"479 Main Ave. Museo gratis, con donación voluntaria. Horario publicado: 7:30 a. m. a 7 p. m.",
+t:["Bienvenidos a Durango. Este pueblo existe gracias al tren. En 1880, la compañía del ferrocarril no quiso usar el pueblo que ya había, Animas City, y fundó uno nuevo aquí, tres kilómetros al sur. El tren llegó en 1881 y un año después alcanzó las minas de Silverton.",
+"La vía es angosta: apenas noventa y un centímetros entre los rieles, medio metro menos que una vía normal. Así era más fácil dar curvas cerradas en la montaña.",
+"El tren también es estrella de cine. En esta línea se filmaron escenas de Butch Cassidy and the Sundance Kid, y de La vuelta al mundo en ochenta días. Entren al museo: hay locomotoras, vagones, carros antiguos y un tren en miniatura."],
+r:"Encuentra el tren en miniatura y cuenta cuántos trenes se mueven a la vez."},
+{n:"Hotel General Palmer",w:"Durango, Colorado",p:[37.27012,-107.88199],m:8,h:"567 Main Ave. Es un hotel en funcionamiento; se disfruta desde la acera.",
+t:["Este hotel, de 1898, lleva el nombre de William Jackson Palmer, el general que fundó la compañía del ferrocarril. Sus empleados trazaron las calles de Durango en 1880.",
+"Imaginen la escena: bajaban del tren vendedores, mineros y familias con baúles. Los que tenían dinero buscaban un buen hotel. Los demás dormían en cuartos encima de las cantinas."],
+r:"Busca en la fachada un detalle que ya no se haga en los edificios modernos."},
+{n:"Hotel Strater",w:"Strater Hotel",p:[37.27107,-107.88186],m:20,h:"699 Main Ave. Se puede entrar a ver el vestíbulo. La cantina Diamond Belle es para adultos o para comer en familia; pregunta en la entrada.",
+t:["Este es el edificio más famoso de Durango. Lo soñó Henry Strater, un farmacéutico que convenció a su padre y a sus hermanos de ayudarle. Se terminó a finales de la década de 1880 y costó setenta mil dólares, una fortuna.",
+"En la barra de la cantina, el Diamond Belle, todavía se cuenta que hay un agujero de bala de un tiroteo. Y corren rumores de túneles secretos que salían del hotel.",
+"El escritor Louis L'Amour, famoso por sus novelas del Oeste, siempre pedía la habitación 222, justo encima de la cantina. Decía que la música del piano lo ayudaba a escribir."],
+r:"Entra al vestíbulo y encuentra el mueble que te parezca más antiguo."},
+{n:"El edificio Newman y el gran incendio",w:"Main Avenue Historic District (Durango, Colorado)",p:[37.27258,-107.88118],m:10,h:"801 a 813 Main Ave. El centro de visitantes está enfrente, en el 802; publica horario de 9 a. m. a 5 p. m.",
+t:["Miren a su alrededor. Casi todo es de ladrillo y piedra, y hay una razón. En 1889 un incendio quemó siete cuadras de Durango. Casi todo era de madera. Después de eso, el pueblo se reconstruyó con materiales que no ardieran tan fácil.",
+"Este edificio lo levantó Charles Newman en la década de 1890. Aquí funcionó el banco de la fundición, donde se separaba la plata y el oro de la roca que bajaba de las minas."],
+r:"Busca una fecha o un nombre grabado en lo alto de los edificios."},
+{n:"La esquina de los bancos",p:[37.27345,-107.88065],m:8,h:"Main Ave con la calle 9. Edificios de los números 900 y 901.",
+t:["Aquí había un banco frente al otro. El del número 901 era el First National, el más antiguo del suroeste de Colorado. Su primer edificio, de madera, se quemó, y levantaron este de 1892.",
+"El del 900 no tuvo tanta suerte. Muchos bancos vivían de la plata de las minas, y ese quebró en 1907. Tres años después llegó otro banco, y se quedó.",
+"En 1911 hubo otra desgracia: la peor inundación de la historia del pueblo. En algunas calles el agua llegó a más de un metro."],
+r:"Calcula hasta qué parte de tu cuerpo habría llegado el agua en 1911."},
+{n:"Chocolate en Animas",p:[37.2736,-107.88028],m:25,h:"920 Main Ave. Jueves de 12 a 6 p. m. según su horario habitual; llama por si cierran antes hoy: 970-317-5761.",
+t:["Pausa para calentarse. En esta tienda hacen chocolates y chocolate caliente, y varios se llaman como montañas de la zona.",
+"En este mismo local hubo hace muchos años una librería que después se volvió dulcería. Así que comer dulces aquí es casi una tradición histórica."],
+r:"Cada quien elige una trufa distinta y la comparten para decidir cuál gana."},
+{n:"El edificio de la gran pelea",p:[37.2743,-107.8806],m:8,h:"975 Main Ave, casi en la esquina con la calle 10.",
+t:["Este edificio de cuatro pisos es de 1892 y tiene un techo inclinado al estilo francés. Ha sido cantina, oficina de correos, banco y hotel.",
+"En 1915 pasó por aquí un boxeador joven y casi desconocido. Ganó una pelea de diez asaltos y siguió su camino. Se llamaba Jack Dempsey. Cuatro años después era campeón mundial de los pesos pesados.",
+"Un poco más allá, en el 965 y el 969, había cantinas. Una la manejaba una mujer muy conocida del pueblo, Bessie Rivers."],
+r:"Fíjate en el techo. ¿En qué se diferencia de los edificios vecinos?"},
+{n:"Third Avenue, el bulevar",p:[37.2741,-107.8783],rad:70,m:20,h:"East 3rd Ave, entre las calles 10 y 8. Son casas privadas: se miran desde la acera.",
+t:["Subimos dos cuadras y todo cambia. Esta calle se planeó desde el principio para vivir, no para vender. Le decían el Bulevar, y pusieron jardines en el centro que había que proteger de las vacas.",
+"El terreno del número 1004 fue un regalo para el primer bebé nacido en Durango, el 31 de enero de 1881.",
+"El incendio de 1889 llegó hasta aquí y destruyó muchas casas e iglesias de madera. Las que ven muestran casi todos los estilos de la época, desde mansiones hasta casitas. Caminen hacia el sur por la acera y bajen por la calle 8 para volver a Main."],
+r:"Elige la casa donde te gustaría vivir y explica por qué."}
+];
+const HOT=[37.3915,-107.84832],PURG=[37.6303,-107.814];
+const CARRO=[
+{n:"El valle del río Ánimas",w:"Animas River",p:HOT,car:1,rad:250,m:20,h:"Que lo ponga un pasajero, nunca quien maneja. Aguas termales: Durango Hot Springs, 6475 County Rd 203, horario publicado de 9 a. m. a 10 p. m., teléfono 970-247-0111. Pregunta si hay que reservar.",
+t:["Salimos hacia el norte por la carretera 550. El río que nos acompaña es el Ánimas. Su nombre completo en español es Río de las Ánimas Perdidas, y hay varias leyendas sobre quiénes eran esas almas.",
+"El valle es ancho y plano porque hace miles de años lo cubría un glaciar, un río de hielo que fue tallando las paredes a los lados.",
+"En este valle brota agua caliente de la tierra. Durante más de un siglo la gente ha venido a bañarse en ella, y hoy hay un balneario con piscinas al aire libre."],
+r:"Busca vapor saliendo de las aguas termales y venados en los campos."},
+{n:"Purgatory en Año Nuevo",w:"Purgatory Resort",p:PURG,car:1,rad:400,m:90,h:"1 Skier Place. Desfile de antorchas y fuegos artificiales el 31 de diciembre, desde las 6 p. m. Unos 30 minutos desde Durango con la vía despejada; hoy cuenta más.",
+t:["Llegamos a Purgatory, la montaña de esquí de Durango. El nombre viene de un arroyo cercano, y parece un chiste con el río de las Ánimas.",
+"Esta noche los esquiadores bajan en fila con antorchas encendidas. Desde abajo se ve como una serpiente de luz. Después vienen los fuegos artificiales sobre la nieve.",
+"Quédense juntos, acuerden un punto de encuentro y abríguense bien. Feliz Año Nuevo, y gracias por caminar conmigo."],
+r:"Cuenta las antorchas y pide un deseo con el primer fuego artificial."}
+];
+const T={old:{b:"Centro a pie",s:OLD,d:"Centro histórico: 8 paradas, cerca de 1.3 km"},carro:{b:"En carro",s:CARRO,d:"Hacia el norte: aguas termales y Purgatory"}};
+const PLAN=[
+["14:30","Estación y museo del tren","Estaciona cerca de 479 Main Ave. Unos 35 minutos.","old",0],
+["15:05","Hotel General Palmer","A dos cuadras.","old",1],
+["15:15","Hotel Strater","Entren al vestíbulo.","old",2],
+["15:35","Edificio Newman y el gran incendio","","old",3],
+["15:45","La esquina de los bancos","","old",4],
+["15:55","Chocolate en Animas","Pausa de 25 minutos.","old",5],
+["16:20","El edificio de la gran pelea","","old",6],
+["16:30","Third Avenue","Casas antiguas con la última luz; el sol se pone cerca de las 5.","old",7],
+["16:50","Regreso al carro","Unos 15 minutos a pie hasta la estación.",null,0],
+["17:05","Salida a Purgatory","Unos 40 minutos con el tráfico de hoy. Solo si la vía está despejada.","carro",1],
+["18:00","Antorchas y fuegos artificiales","De 6 a 7:30.","carro",1],
+["20:30","Cena en Durango","Steamworks, 801 E 2nd Ave. Horario publicado hasta las 10; llama antes: 970-259-9200.",null,0]
+];
+const $=i=>document.getElementById(i),framed=window.top!==window.self;
+let tour='plan',S=OLD,cur=0,pos=null,watch=null,started=false,done=new Set(),follow=true,played=new Set(),lock=null;
+const kid=i=>tour+i;
+
+/* mapa */
+let map,pins=[],meDot,meRing,legLine;
+const metros=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371000};
+const dist=m=>m<1000?Math.round(m/5)*5+' m':(m/1000).toFixed(1)+' km';
+const rumbo=(a,b)=>{const g=Math.atan2((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),b[0]-a[0])*180/Math.PI;return['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'][Math.round((g+360)%360/45)%8]};
+const coords=l=>l.map(p=>p[1]+','+p[0]).join(';');
+async function ruta(l){const c=new AbortController,k=setTimeout(()=>c.abort(),9000);try{const r=await fetch('https://routing.openstreetmap.de/routed-foot/route/v1/foot/'+coords(l)+'?overview=full&geometries=geojson',{signal:c.signal});const j=await r.json();if(j.code!=='Ok')throw 0;return{m:j.routes[0].distance,l:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]])}}finally{clearTimeout(k)}}
+if(window.L){
+ map=L.map('map',{zoomControl:true}).fitBounds(S.map(s=>s.p),{padding:[34,34]});
+ map.attributionControl.setPrefix(false);
+ if(!framed)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
+ map.on('dragstart',()=>{follow=false});
+ new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+}
+let straight=null,full=null;
+function dibuja(){
+ if(!map)return;pins.forEach(p=>p?.remove());pins=[];straight?.remove();straight=null;
+ S.forEach((s,i)=>{if(s.free)return;pins[i]=L.marker(s.p,{icon:L.divIcon({className:'pin',html:i+1,iconSize:[32,32]}),title:s.n,alt:s.n}).addTo(map).on('click',()=>{if(tour==='plan')abre('old',i);else show(i)})});
+ if(S===OLD){
+  straight=L.polyline(full||S.map(s=>s.p),full?{color:'#07565c',weight:5,opacity:.65}:{color:'#07565c',weight:4,dashArray:'2 9',opacity:.8}).addTo(map);
+  if(!framed&&!full)ruta(S.map(s=>s.p)).then(r=>{full=r.l;T.old.d='Centro histórico: 8 paradas, '+(r.m/1000).toFixed(1)+' km';if(S===OLD)dibuja();if(tour==='old')$('sum').textContent=T.old.d}).catch(()=>{});
+ }
+ 
+}
+const encuadra=()=>map&&(S===CARRO?map.fitBounds([[37.268,-107.882],HOT,PURG],{padding:[40,40]}):map.fitBounds(S.map(s=>s.p),{padding:[34,34]}));
+let legKey='';
+async function leg(){
+ if(!map)return;if(!pos||tour==='plan'||S[cur].free||metros(pos,S[cur].p)>4000){legLine?.remove();legLine=null;return}const to=S[cur].p,key=cur+'|'+pos.map(x=>x.toFixed(3));
+ if(key===legKey)return;legKey=key;const at=S[cur];let r=null;
+ try{r=await ruta([pos,to])}catch(e){}
+ if(at!==S[cur]||tour==='plan')return;
+ legLine?.remove();legLine=null;
+ legLine=L.polyline(r?r.l:[pos,to],{color:'#c8202f',weight:6,dashArray:r?null:'2 10'}).addTo(map);
+}
+
+/* voz */
+let tts=null,speaking=false,idx=0,run=0,voz=null;
+const syn=window.speechSynthesis;
+const pick=()=>{const v=syn?syn.getVoices().filter(v=>/^es/i.test(v.lang)):[];voz=['es-MX','es-US','es-419'].map(l=>v.find(x=>x.lang.replace('_','-')===l)).find(Boolean)||v[0]||null};
+pick();syn?.addEventListener?.('voiceschanged',pick);
+window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{});
+const nota=t=>{$('note').textContent=t;$('note').hidden=!t};
+const frase=(t,id)=>new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(t);u.lang=voz?.lang||'es-MX';if(voz)u.voice=voz;u.rate=.96;window._u=u;u.onend=ok;u.onerror=e=>id===run?no(e):ok();syn.speak(u)});
+const mark=i=>[...$('text').children].forEach((p,k)=>p.classList.toggle('now',k===i));
+function stop(){run++;speaking=false;try{syn?.cancel()}catch(e){}try{tts?.stop()}catch(e){}$('play').textContent=idx?'Continuar':'Escuchar'}
+async function play(){
+ if(!tts&&!syn){nota('Este navegador no puede leer en voz alta. Aquí tienes el texto completo.');return}
+ stop();const id=run,s=S[cur];speaking=true;nota('');$('play').textContent='Pausar';
+ try{for(;idx<s.t.length;idx++){mark(idx);
+  if(tts)await tts.speak(s.t[idx]);
+  else for(const f of s.t[idx].match(/[^.?!]+[.?!]+/g)||[s.t[idx]]){await frase(f.trim(),id);if(id!==run)return}
+  if(id!==run)return}
+  idx=0;speaking=false;mark(-1);$('play').textContent='Escuchar otra vez';played.add(kid(cur));
+ }catch(e){if(id!==run)return;speaking=false;$('play').textContent='Escuchar';nota('El audio no arrancó. Revisa el volumen y toca Escuchar de nuevo.')}
+}
+$('play').onclick=()=>speaking?stop():play();
+
+/* fotos de Wikimedia Commons, cargadas al abrir la parada */
+const FC={},API='https://en.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&action=query&';
+const txt=x=>(new DOMParser().parseFromString(x||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
+async function busca(w){
+ const q=encodeURIComponent(w),[a,b]=await Promise.all([fetch(API+'prop=pageimages&piprop=name&titles='+q).then(r=>r.json()),fetch(API+'generator=images&gimlimit=50&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=960&titles='+q).then(r=>r.json())]);
+ const lead=(Object.values(a.query?.pages||{})[0]?.pageimage||'').replace(/_/g,' ');
+ return Object.values(b.query?.pages||{}).filter(p=>{const i=p.imageinfo?.[0];return i&&p.imagerepository==='shared'&&i.mime==='image/jpeg'&&i.width>=600&&!/map|logo|seal|flag/i.test(p.title)})
+  .map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{},t=p.title.replace(/^File:/,'');return{src:i.thumburl||i.url,url:i.descriptionurl,t:t.replace(/\.jpe?g$/i,'').replace(/_/g,' '),by:txt(m.Artist?.value).slice(0,60)||'autor en Commons',lic:txt(m.LicenseShortName?.value)||'licencia en Commons',o:t===lead?0:1}})
+  .sort((x,y)=>x.o-y.o).slice(0,6);
+}
+async function fotos(s){
+ const box=$('fotos');box.hidden=true;box.replaceChildren();if(!s.w||framed)return;
+ let l;try{l=await (FC[s.w]??=busca(s.w))}catch(e){delete FC[s.w];return}
+ if(S[cur]!==s||tour==='plan'||!l.length)return;
+ box.replaceChildren(...l.map(f=>{const g=document.createElement('figure'),i=document.createElement('img'),c=document.createElement('figcaption'),k=document.createElement('a');i.src=f.src;i.alt=f.t;i.loading='lazy';i.onerror=()=>{g.remove();if(!box.children.length)box.hidden=true};k.href=f.url;k.target='_blank';k.rel='noopener';k.textContent=f.t;c.append(k,' · '+f.by+' · '+f.lic);g.append(i,c);return g}));
+ box.scrollLeft=0;box.hidden=false;
+}
+
+/* ficha */
+function show(i,quiet){
+ stop();cur=i;idx=0;const s=S[i];try{localStorage.setItem('du-'+tour,i)}catch(e){}
+ $('name').textContent=s.n;$('text').innerHTML=s.t.map(t=>`<p>${t}</p>`).join('');
+ $('reto').innerHTML='<strong>Para descubrir.</strong> '+s.r;$('hours').textContent=s.h;$('play').textContent='Escuchar';nota('');
+ $('nav').href=`https://www.google.com/maps/dir/?api=1&destination=${s.p}&travelmode=${s.car?'driving':'walking'}`;$('nav').hidden=!!(s.free||s.nonav);
+ $('prev').disabled=!i;$('prev').style.opacity=i?1:.4;$('next').textContent=i<S.length-1?'Siguiente: '+S[i+1].n:'Ver el plan del día';
+ $('list').innerHTML=S.map((x,k)=>`<li><button data-i="${k}"${k===i?' aria-current="true"':''}><b>${k+1}</b><span>${x.n}</span><small>${done.has(kid(k))?'Visitada':''}</small></button></li>`).join('');
+ pins.forEach((p,k)=>{const e=p?.getElement();e?.classList.toggle('on',k===i);e?.classList.toggle('done',done.has(kid(k))&&k!==i)});
+ $('sheet').scrollTop=0;if(!quiet&&!pos)map?.panTo(s.p);else if(s.free)$('state').textContent='Toca Escuchar cuando llegues a este punto.';
+ legKey='';estado();leg();fotos(s);
+}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('prev').onclick=()=>cur&&show(cur-1);$('next').onclick=()=>cur<S.length-1?show(cur+1):abre('plan');
+const hora=t=>{const[a,b]=t.split(':').map(Number);return(a%12||12)+':'+String(b).padStart(2,'0')+(a<12?' a. m.':' p. m.')};
+function pasos(){
+ const n=new Date().toLocaleTimeString('en-GB',{timeZone:'America/Denver',hour:'2-digit',minute:'2-digit'});
+ let k=-1;PLAN.forEach((x,i)=>{if(x[0]<=n)k=i});
+ $('steps').innerHTML=PLAN.map((x,i)=>`<li class="${i===k?'now':''}"><time>${hora(x[0])}</time><div><strong>${x[1]}</strong>${x[2]?`<p>${x[2]}</p>`:''}${x[3]?`<button data-t="${x[3]}" data-i="${x[4]}">Abrir</button>`:''}</div></li>`).join('');
+}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.t,+b.dataset.i)};
+setInterval(()=>{if(tour==='plan')pasos()},60000);
+function abre(t,i){
+ stop();tour=t;const plan=t==='plan';S=plan?OLD:T[t].s;
+ if(i==null){i=0;try{i=Math.min(S.length-1,Math.max(0,+localStorage.getItem('du-'+t)||0))}catch(e){}}
+ try{localStorage.setItem('du-tour',t)}catch(e){}
+ $('tabs').innerHTML=[['plan','Plan'],...Object.entries(T).map(([k,v])=>[k,v.b])].map(([k,b])=>`<button data-t="${k}" aria-pressed="${k===t}">${b}</button>`).join('');
+ $('plan').hidden=!plan;$('ficha').hidden=plan;dibuja();encuadra();
+ if(plan){cur=0;$('sum').textContent='Centro histórico y Purgatory, 31 de diciembre';pasos();$('sheet').scrollTop=0;leg();if(started)$('state').textContent='GPS activo. Abre una sección para que te guíe.'}
+ else{$('sum').textContent=T[t].d;show(i,true)}
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.t)};
+
+/* GPS */
+function estado(){
+ if(tour==='plan')return;const s=S[cur];$('eye').textContent=`Parada ${cur+1} de ${S.length}, unos ${s.m} minutos`;
+ if(!pos||s.free)return;const m=metros(pos,s.p);
+ $('state').textContent=m<(s.rad||30)?`Llegaste a ${s.n}.`:m>4000||s.nonav?`${s.n}: a ${dist(m)} en línea recta.${s.nonav?' Se llega en teleférico.':' Toca Cómo llegar.'}`:`${s.n}: a ${dist(m)} hacia el ${rumbo(pos,s.p)}. Sigue la línea roja.`;
+ $('eye').textContent+=`, a ${dist(m)}`;
+}
+function fix(g){
+ pos=[g.coords.latitude,g.coords.longitude];const acc=g.coords.accuracy;
+ if(map){if(!meDot){meRing=L.circle(pos,{radius:acc,weight:0,fillColor:'#1a73e8',fillOpacity:.15}).addTo(map);meDot=L.marker(pos,{icon:L.divIcon({className:'dot',iconSize:[20,20]}),zIndexOffset:1000,interactive:false}).addTo(map);$('me').hidden=false}
+  meDot.setLatLng(pos);meRing.setLatLng(pos).setRadius(acc);
+  if(follow&&tour!=='plan'&&metros(pos,S[cur].p)<3000)map.fitBounds([pos,S[cur].p],{padding:[50,60],maxZoom:18})}
+ estado();leg();
+ if(tour!=='plan'&&!S[cur].free&&acc<60&&metros(pos,S[cur].p)<(S[cur].rad||30)&&!done.has(kid(cur))){done.add(kid(cur));$('list').querySelectorAll('small')[cur].textContent='Visitada';if($('auto').checked&&!speaking&&!played.has(kid(cur)))play()}
+}
+function gpsErr(e){
+ if(e.code===1){$('state').textContent='El GPS está bloqueado. Permite la ubicación para esta página en los ajustes del navegador y toca Empezar.';navigator.geolocation.clearWatch(watch);watch=null;started=false;$('go').hidden=false}
+ else if(!pos)$('state').textContent='Buscando señal de GPS. Sal a un lugar abierto.';
+}
+async function awake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(started&&document.visibilityState==='visible')awake()});
+$('go').onclick=()=>{
+ if(framed){$('go').hidden=true;$('state').textContent='Esta vista previa no puede usar tu GPS. Toca Cómo llegar para abrir la ruta en Google Maps.';return}
+ if(syn&&!speaking){const u=new SpeechSynthesisUtterance('Empezamos.');u.lang=voz?.lang||'es-MX';if(voz)u.voice=voz;syn.speak(u)}
+ if(!navigator.geolocation||!window.isSecureContext){$('state').textContent='Este navegador no permite el GPS aquí. Usa Cómo llegar.';return}
+ started=true;follow=true;$('go').hidden=true;$('state').textContent='Buscando tu ubicación…';awake();
+ watch=navigator.geolocation.watchPosition(fix,gpsErr,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+};
+$('me').onclick=()=>{follow=true;if(pos)map.setView(pos,18)};
+if(framed)$('state').textContent='Vista previa: sin calles, GPS ni fotos. Todo eso aparece en la página web.';
+let ini='plan';try{ini=localStorage.getItem('du-tour')||'plan'}catch(e){}abre(ini==='plan'||T[ini]?ini:'plan');
+}
+</script>
+</body>
+</html>
