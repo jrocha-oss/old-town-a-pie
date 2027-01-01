@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Paseo por Durango</title>
-<meta name="claude:search" content="Audioguía en español para una tarde en Durango, Colorado: plan con horas, recorrido a pie de ocho paradas desde la estación del tren hasta Third Avenue, y paseo en carro a las aguas termales y Purgatory, con fotos y narración. Al abrirla en su propia URL sigue la ubicación por GPS y muestra por dónde caminar. Mapa arriba y ficha abajo, en turquesa y adobe. Walking tour, audio guide, itinerary.">
+<meta name="claude:search" content="Audioguía en español para una tarde en Durango, Colorado: plan con horas, recorrido a pie de nueve paradas desde el hotel DoubleTree hasta Third Avenue y Steamworks, con fotos y narración. Al abrirla en su propia URL sigue la ubicación por GPS y muestra por dónde caminar. Mapa arriba y ficha abajo, en turquesa y adobe. Walking tour, audio guide, itinerary.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Durango">
@@ -79,7 +79,7 @@ label{display:flex;align-items:center;gap:10px;min-height:44px}input{width:22px;
 <nav id="tabs" aria-label="Secciones"></nav>
 <div id="mapwrap"><div id="map" role="region" aria-label="Mapa del recorrido"></div><button id="me" hidden>Mi ubicación</button><div id="state" role="status">Toca Empezar para activar el GPS y el audio.</div></div>
 <section id="sheet">
-<div id="plan" hidden><h2 class="sub">Plan del día</h2><p class="src">Horas aproximadas. Plan para el 31 de diciembre. Si empiezan más tarde, acorten el museo del tren y conserven el resto del orden.</p><ol id="steps"></ol><h2 class="sub">Antes de salir</h2><p>Lleva abrigo, gorro, guantes, agua, zapatos con buen agarre y batería externa. Durango está a unos 2,000 metros de altura y puede haber hielo en las aceras. Para subir a Purgatory revisa la vía en cotrip.org, lleva buenas llantas y baja despacio de noche.</p></div>
+<div id="plan" hidden><h2 class="sub">Plan del día</h2><p class="src">Horas aproximadas. Plan para hoy, viernes 1 de enero. Si empiezan más tarde, pasen primero por el chocolate, que cierra a las 6.</p><ol id="steps"></ol><h2 class="sub">Antes de salir</h2><p>Lleva abrigo, gorro, guantes, agua, zapatos con buen agarre y batería externa. Durango está a unos 2,000 metros de altura y puede haber hielo en las aceras. A esta hora ya oscurece: caminen por calles iluminadas.</p></div>
 <div id="ficha">
 <p class="eyebrow" id="eye"></p><h2 id="name"></h2>
 <div id="fotos" tabindex="0" aria-label="Fotos de la parada" hidden></div>
@@ -100,16 +100,16 @@ label{display:flex;align-items:center;gap:10px;min-height:44px}input{width:22px;
 <script>
 {
 const OLD=[
-{n:"La estación y el museo del tren",w:"Durango and Silverton Narrow Gauge Railroad",p:[37.26824,-107.88226],rad:50,m:35,h:"479 Main Ave. Museo gratis, con donación voluntaria. Horario publicado: 7:30 a. m. a 7 p. m.",
-t:["Bienvenidos a Durango. Este pueblo existe gracias al tren. En 1880, la compañía del ferrocarril no quiso usar el pueblo que ya había, Animas City, y fundó uno nuevo aquí, tres kilómetros al sur. El tren llegó en 1881 y un año después alcanzó las minas de Silverton.",
-"La vía es angosta: apenas noventa y un centímetros entre los rieles, medio metro menos que una vía normal. Así era más fácil dar curvas cerradas en la montaña.",
-"El tren también es estrella de cine. En esta línea se filmaron escenas de Butch Cassidy and the Sundance Kid, y de La vuelta al mundo en ochenta días. Entren al museo: hay locomotoras, vagones, carros antiguos y un tren en miniatura."],
-r:"Encuentra el tren en miniatura y cuenta cuántos trenes se mueven a la vez."},
+{n:"Salida: hotel DoubleTree",p:[37.26984,-107.88576],rad:60,m:5,h:"501 Camino Del Rio. Salgan hacia College Drive y caminen al este hasta Main Ave, unos 10 minutos.",
+t:["Empezamos en el hotel. El museo del tren ya lo conocieron, así que hoy seguimos con lo que falta del centro.",
+"Recuerden que Durango nació por el tren. En 1880 la compañía del ferrocarril fundó el pueblo aquí, y las vías llegaron en 1881.",
+"Caminen por College Drive hasta la avenida Main. Allí está la primera parada, el Hotel General Palmer. Crucen siempre por el paso peatonal."],
+r:"¿Quién ve primero el letrero del Hotel General Palmer?"},
 {n:"Hotel General Palmer",w:"Durango, Colorado",p:[37.27012,-107.88199],m:8,h:"567 Main Ave. Es un hotel en funcionamiento; se disfruta desde la acera.",
 t:["Este hotel, de 1898, lleva el nombre de William Jackson Palmer, el general que fundó la compañía del ferrocarril. Sus empleados trazaron las calles de Durango en 1880.",
 "Imaginen la escena: bajaban del tren vendedores, mineros y familias con baúles. Los que tenían dinero buscaban un buen hotel. Los demás dormían en cuartos encima de las cantinas."],
 r:"Busca en la fachada un detalle que ya no se haga en los edificios modernos."},
-{n:"Hotel Strater",w:"Strater Hotel",p:[37.27107,-107.88186],m:20,h:"699 Main Ave. Se puede entrar a ver el vestíbulo. La cantina Diamond Belle es para adultos o para comer en familia; pregunta en la entrada.",
+{n:"Hotel Strater",w:"Strater Hotel",p:[37.27107,-107.88186],m:10,h:"699 Main Ave. Se puede entrar a ver el vestíbulo. La cantina Diamond Belle es para adultos o para comer en familia; pregunta en la entrada.",
 t:["Este es el edificio más famoso de Durango. Lo soñó Henry Strater, un farmacéutico que convenció a su padre y a sus hermanos de ayudarle. Se terminó a finales de la década de 1880 y costó setenta mil dólares, una fortuna.",
 "En la barra de la cantina, el Diamond Belle, todavía se cuenta que hay un agujero de bala de un tiroteo. Y corren rumores de túneles secretos que salían del hotel.",
 "El escritor Louis L'Amour, famoso por sus novelas del Oeste, siempre pedía la habitación 222, justo encima de la cantina. Decía que la música del piano lo ayudaba a escribir."],
@@ -123,7 +123,7 @@ t:["Aquí había un banco frente al otro. El del número 901 era el First Nation
 "El del 900 no tuvo tanta suerte. Muchos bancos vivían de la plata de las minas, y ese quebró en 1907. Tres años después llegó otro banco, y se quedó.",
 "En 1911 hubo otra desgracia: la peor inundación de la historia del pueblo. En algunas calles el agua llegó a más de un metro."],
 r:"Calcula hasta qué parte de tu cuerpo habría llegado el agua en 1911."},
-{n:"Chocolate en Animas",p:[37.2736,-107.88028],m:25,h:"920 Main Ave. Jueves de 12 a 6 p. m. según su horario habitual; llama por si cierran antes hoy: 970-317-5761.",
+{n:"Chocolate en Animas",p:[37.2736,-107.88028],m:20,h:"920 Main Ave. Viernes de 12 a 6 p. m. según su horario habitual; llama por si cambia hoy, que es festivo: 970-317-5761.",
 t:["Pausa para calentarse. En esta tienda hacen chocolates y chocolate caliente, y varios se llaman como montañas de la zona.",
 "En este mismo local hubo hace muchos años una librería que después se volvió dulcería. Así que comer dulces aquí es casi una tradición histórica."],
 r:"Cada quien elige una trufa distinta y la comparten para decidir cuál gana."},
@@ -136,7 +136,11 @@ r:"Fíjate en el techo. ¿En qué se diferencia de los edificios vecinos?"},
 t:["Subimos dos cuadras y todo cambia. Esta calle se planeó desde el principio para vivir, no para vender. Le decían el Bulevar, y pusieron jardines en el centro que había que proteger de las vacas.",
 "El terreno del número 1004 fue un regalo para el primer bebé nacido en Durango, el 31 de enero de 1881.",
 "El incendio de 1889 llegó hasta aquí y destruyó muchas casas e iglesias de madera. Las que ven muestran casi todos los estilos de la época, desde mansiones hasta casitas. Caminen hacia el sur por la acera y bajen por la calle 8 para volver a Main."],
-r:"Elige la casa donde te gustaría vivir y explica por qué."}
+r:"Elige la casa donde te gustaría vivir y explica por qué."},
+{n:"Cena en Steamworks",p:[37.27228,-107.88001],m:60,h:"801 E 2nd Ave. Los viernes publica horario hasta las 11 p. m.; llama por si cambia hoy, que es festivo: 970-259-9200.",
+t:["Última parada. Aquí termina el recorrido, en la esquina de la Segunda avenida con la calle 8.",
+"Después de cenar, vuelvan al hotel por College Drive. Son unos diez minutos a pie. Gracias por caminar conmigo."],
+r:"Cada quien cuenta cuál fue su parada favorita."}
 ];
 const HOT=[37.3915,-107.84832],PURG=[37.6303,-107.814];
 const CARRO=[
@@ -151,20 +155,18 @@ t:["Llegamos a Purgatory, la montaña de esquí de Durango. El nombre viene de u
 "Quédense juntos, acuerden un punto de encuentro y abríguense bien. Feliz Año Nuevo, y gracias por caminar conmigo."],
 r:"Cuenta las antorchas y pide un deseo con el primer fuego artificial."}
 ];
-const T={old:{b:"Centro a pie",s:OLD,d:"Centro histórico: 8 paradas, cerca de 1.3 km"},carro:{b:"En carro",s:CARRO,d:"Hacia el norte: aguas termales y Purgatory"}};
+const T={old:{b:"Centro a pie",s:OLD,d:"Desde el hotel: 9 paradas, cerca de 2 km"}};
 const PLAN=[
-["14:30","Estación y museo del tren","Estaciona cerca de 479 Main Ave. Unos 35 minutos.","old",0],
-["15:05","Hotel General Palmer","A dos cuadras.","old",1],
-["15:15","Hotel Strater","Entren al vestíbulo.","old",2],
-["15:35","Edificio Newman y el gran incendio","","old",3],
-["15:45","La esquina de los bancos","","old",4],
-["15:55","Chocolate en Animas","Pausa de 25 minutos.","old",5],
-["16:20","El edificio de la gran pelea","","old",6],
-["16:30","Third Avenue","Casas antiguas con la última luz; el sol se pone cerca de las 5.","old",7],
-["16:50","Regreso al carro","Unos 15 minutos a pie hasta la estación.",null,0],
-["17:05","Salida a Purgatory","Unos 40 minutos con el tráfico de hoy. Solo si la vía está despejada.","carro",1],
-["18:00","Antorchas y fuegos artificiales","De 6 a 7:30.","carro",1],
-["20:30","Cena en Durango","Steamworks, 801 E 2nd Ave. Horario publicado hasta las 10; llama antes: 970-259-9200.",null,0]
+["17:10","Salida del hotel DoubleTree","Por College Drive hasta Main Ave.","old",0],
+["17:20","Hotel General Palmer","Se ve desde la acera.","old",1],
+["17:25","Hotel Strater","Entren al vestíbulo, unos 10 minutos.","old",2],
+["17:35","Edificio Newman y el gran incendio","","old",3],
+["17:40","La esquina de los bancos","","old",4],
+["17:45","Chocolate en Animas","Cierra a las 6. Si van tarde, vengan directo aquí.","old",5],
+["18:05","El edificio de la gran pelea","","old",6],
+["18:15","Third Avenue","Ya estará oscuro; si prefieren, sáltenla.","old",7],
+["18:35","Cena en Steamworks","801 E 2nd Ave. Llama antes: 970-259-9200.","old",8],
+["19:40","Regreso al hotel","Unos 10 minutos a pie por College Drive.",null,0]
 ];
 const $=i=>document.getElementById(i),framed=window.top!==window.self;
 let tour='plan',S=OLD,cur=0,pos=null,watch=null,started=false,done=new Set(),follow=true,played=new Set(),lock=null;
@@ -190,7 +192,7 @@ function dibuja(){
  S.forEach((s,i)=>{if(s.free)return;pins[i]=L.marker(s.p,{icon:L.divIcon({className:'pin',html:i+1,iconSize:[32,32]}),title:s.n,alt:s.n}).addTo(map).on('click',()=>{if(tour==='plan')abre('old',i);else show(i)})});
  if(S===OLD){
   straight=L.polyline(full||S.map(s=>s.p),full?{color:'#07565c',weight:5,opacity:.65}:{color:'#07565c',weight:4,dashArray:'2 9',opacity:.8}).addTo(map);
-  if(!framed&&!full)ruta(S.map(s=>s.p)).then(r=>{full=r.l;T.old.d='Centro histórico: 8 paradas, '+(r.m/1000).toFixed(1)+' km';if(S===OLD)dibuja();if(tour==='old')$('sum').textContent=T.old.d}).catch(()=>{});
+  if(!framed&&!full)ruta(S.map(s=>s.p)).then(r=>{full=r.l;T.old.d='Desde el hotel: 9 paradas, '+(r.m/1000).toFixed(1)+' km';if(S===OLD)dibuja();if(tour==='old')$('sum').textContent=T.old.d}).catch(()=>{});
  }
  
 }
@@ -247,7 +249,7 @@ async function fotos(s){
 
 /* ficha */
 function show(i,quiet){
- stop();cur=i;idx=0;const s=S[i];try{localStorage.setItem('du-'+tour,i)}catch(e){}
+ stop();cur=i;idx=0;const s=S[i];try{localStorage.setItem('du2-'+tour,i)}catch(e){}
  $('name').textContent=s.n;$('text').innerHTML=s.t.map(t=>`<p>${t}</p>`).join('');
  $('reto').innerHTML='<strong>Para descubrir.</strong> '+s.r;$('hours').textContent=s.h;$('play').textContent='Escuchar';nota('');
  $('nav').href=`https://www.google.com/maps/dir/?api=1&destination=${s.p}&travelmode=${s.car?'driving':'walking'}`;$('nav').hidden=!!(s.free||s.nonav);
@@ -269,11 +271,11 @@ $('steps').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.t,
 setInterval(()=>{if(tour==='plan')pasos()},60000);
 function abre(t,i){
  stop();tour=t;const plan=t==='plan';S=plan?OLD:T[t].s;
- if(i==null){i=0;try{i=Math.min(S.length-1,Math.max(0,+localStorage.getItem('du-'+t)||0))}catch(e){}}
- try{localStorage.setItem('du-tour',t)}catch(e){}
+ if(i==null){i=0;try{i=Math.min(S.length-1,Math.max(0,+localStorage.getItem('du2-'+t)||0))}catch(e){}}
+ try{localStorage.setItem('du2-tour',t)}catch(e){}
  $('tabs').innerHTML=[['plan','Plan'],...Object.entries(T).map(([k,v])=>[k,v.b])].map(([k,b])=>`<button data-t="${k}" aria-pressed="${k===t}">${b}</button>`).join('');
  $('plan').hidden=!plan;$('ficha').hidden=plan;dibuja();encuadra();
- if(plan){cur=0;$('sum').textContent='Centro histórico y Purgatory, 31 de diciembre';pasos();$('sheet').scrollTop=0;leg();if(started)$('state').textContent='GPS activo. Abre una sección para que te guíe.'}
+ if(plan){cur=0;$('sum').textContent='A pie desde el hotel, viernes 1 de enero';pasos();$('sheet').scrollTop=0;leg();if(started)$('state').textContent='GPS activo. Abre una sección para que te guíe.'}
  else{$('sum').textContent=T[t].d;show(i,true)}
 }
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.t)};
@@ -308,7 +310,7 @@ $('go').onclick=()=>{
 };
 $('me').onclick=()=>{follow=true;if(pos)map.setView(pos,18)};
 if(framed)$('state').textContent='Vista previa: sin calles, GPS ni fotos. Todo eso aparece en la página web.';
-let ini='plan';try{ini=localStorage.getItem('du-tour')||'plan'}catch(e){}abre(ini==='plan'||T[ini]?ini:'plan');
+let ini='plan';try{ini=localStorage.getItem('du2-tour')||'plan'}catch(e){}abre(ini==='plan'||T[ini]?ini:'plan');
 }
 </script>
 </body>
